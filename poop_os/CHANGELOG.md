@@ -1,3 +1,7 @@
+## 0.11.1
+
+- Keep the map and location picker visible after consent in Home Assistant and the guest interface. Maps still load only after consent.
+
 ## 0.11.0
 
 - Manage local profiles and hosted guest dogs in Dogs. Review counts, rename a dog, export its journal, or pause and restore access.

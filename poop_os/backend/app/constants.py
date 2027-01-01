@@ -1,4 +1,4 @@
-APP_VERSION = "0.11.0"
+APP_VERSION = "0.11.1"
 DISCOVERY_TOPIC = "homeassistant/device/hanni_poop_map/config"
 AVAILABILITY_TOPIC = "hanni_poop_map/availability"
 STATE_LAST = "hanni_poop_map/state/last_poop"

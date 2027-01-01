@@ -144,7 +144,7 @@ onUnmounted(() => map?.remove())
       </header>
       <div class="relative h-64 shrink-0">
         <MapPermission v-if="!mapsEnabled" />
-        <div v-else ref="root" class="absolute inset-0"></div>
+        <div v-else ref="root" class="map-canvas"></div>
       </div>
       <div class="space-y-4 overflow-auto px-5 py-4">
         <button

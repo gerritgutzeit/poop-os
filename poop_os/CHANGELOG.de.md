@@ -1,3 +1,7 @@
+## 0.11.1
+
+- Karte und Standortauswahl bleiben nach der Zustimmung in Home Assistant und auf der Gastseite sichtbar. Die Karte lädt weiterhin erst nach Zustimmung.
+
 ## 0.11.0
 
 - Unter Hunde lassen sich eigene und gehostete Hunde überblicken, umbenennen, exportieren, deaktivieren und reaktivieren.

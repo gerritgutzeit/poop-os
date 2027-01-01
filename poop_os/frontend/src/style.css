@@ -12,9 +12,10 @@ body {
   margin: 0;
 }
 
+/* MapLibre sets position:relative when it attaches. Size the canvas independently of positioning. */
 .map-canvas {
-  position: absolute;
-  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .maplibregl-ctrl-attrib {

@@ -1,5 +1,5 @@
 name: "POOP / OS"
-version: "0.11.0"
+version: "0.11.1"
 slug: "poop_os"
 url: "https://github.com/gerritgutzeit/poop-os"
 image: "ghcr.io/gerritgutzeit/poop-os"

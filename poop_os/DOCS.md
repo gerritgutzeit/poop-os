@@ -1,4 +1,4 @@
-# POOP/OS 0.11.0
+# POOP/OS 0.11.1
 
 [Deutsche Anleitung](DOCS.de.md) · [Project](https://github.com/gerritgutzeit/poop-os)
 
