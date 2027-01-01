@@ -1,6 +1,6 @@
 ![POOP/OS · A dog journal for Home Assistant](docs/images/poop-os.svg)
 
-[Deutsch](README.de.md) · [Setup](poop_os/DOCS.md) · [Quick Log](poop_os/shortcuts/README.md) · [Poop Sync](poop_os/relay/README.md) · [Privacy](SECURITY.md) · [Changelog](poop_os/CHANGELOG.md)
+[Deutsch](README.de.md) · [Setup](poop_os/DOCS.md) · [Quick Log](poop_os/shortcuts/README.md) · [Guest API](docs/api/README.md) · [Poop Sync](poop_os/relay/README.md) · [Privacy](SECURITY.md) · [Changelog](poop_os/CHANGELOG.md)
 
 # POOP/OS
 
@@ -22,7 +22,7 @@ Supported architectures are **amd64** and **aarch64**. You can start with all ex
 
 ## Friends without Home Assistant
 
-[Host a friend's dog](poop_os/DOCS.md#host-a-friends-dog) and share the guest page privately. Browse API examples at `/api-docs` on the guest origin.
+[Host a friend's dog](poop_os/DOCS.md#host-a-friends-dog) and share the guest page privately. Use the [API quickstart](docs/api/README.md#start) to read the [five latest entries](docs/api/README.md#events) or [journal statistics](docs/api/README.md#data). Open `/api-docs` on the guest site for interactive examples.
 
 ## Joining a friend's relay
 

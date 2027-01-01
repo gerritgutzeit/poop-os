@@ -1,6 +1,6 @@
 ![POOP/OS · Hundejournal für Home Assistant](docs/images/poop-os.svg)
 
-[English](README.md) · [Einrichtung](poop_os/DOCS.de.md) · [iPhone und Gast-API](poop_os/shortcuts/README.de.md) · [Poop Sync](poop_os/relay/README.de.md)
+[English](README.md) · [Einrichtung](poop_os/DOCS.de.md) · [Quick Log](poop_os/shortcuts/README.de.md) · [Gast-API](docs/api/README.de.md) · [Poop Sync](poop_os/relay/README.de.md)
 
 # POOP/OS
 
@@ -22,7 +22,7 @@ Für amd64 und aarch64. Zum Einstieg können alle externen Ports geschlossen ble
 
 ## Ein Freund ohne Home Assistant
 
-[Eigenes Hundeprofil einrichten](poop_os/DOCS.de.md#hund-für-einen-freund) und die Gastseite privat teilen. Die durchsuchbare API-Dokumentation liegt unter `/api-docs` auf deiner Gastadresse.
+[Eigenes Hundeprofil einrichten](poop_os/DOCS.de.md#hund-für-einen-freund) und die Gastseite privat teilen. Der [API-Schnellstart](docs/api/README.de.md#start) zeigt, wie du die [letzten fünf Einträge](docs/api/README.de.md#events) oder die [Statistik](docs/api/README.de.md#data) abrufst. Interaktive Beispiele findest du unter `/api-docs` auf deiner Gastadresse.
 
 ## Einladung eines Freundes annehmen
 
