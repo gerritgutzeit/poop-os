@@ -2,7 +2,7 @@
 
 ## Report privately
 
-Use [GitHub private vulnerability reporting](https://github.com/gerritgutzeit/poop-os/security/advisories/new) when available. During the private preview contact the repository owner directly through your invitation channel. Describe the affected version, expected behaviour and a minimal example using invented data. Never post tokens, hostnames, raw locations, screenshots of real journals or backups in public issues. The preview has no guaranteed response time.
+Use [GitHub private vulnerability reporting](https://github.com/gerritgutzeit/poop-os/security/advisories/new) when available. If the form is unavailable, contact the repository owner privately. Describe the affected version, expected behaviour and a minimal example using invented data. Never post tokens, hostnames, raw locations, screenshots of real journals or backups in public issues. The beta has no guaranteed response time.
 
 ## Who can read what
 
@@ -19,4 +19,4 @@ Revoke the affected guest, device or relay access. Rotate compromised credential
 
 ## Deutsch
 
-Sicherheitsprobleme bitte vertraulich über GitHub oder während der Testphase direkt über den Einladungskanal melden. Keine echten Standorte, Schlüssel, Sicherungen oder unbereinigten Protokolle anhängen. Bei Verlust den betroffenen Zugang sperren und Schlüssel erneuern. [Datenschutz und Zugriffsrechte](poop_os/DOCS.de.md) · [Grenzen der Verschlüsselung](poop_os/relay/README.de.md#daten-und-grenzen)
+Sicherheitsprobleme bitte vertraulich über GitHub oder direkt an den Betreiber melden. Keine echten Standorte, Schlüssel, Sicherungen oder unbereinigten Protokolle anhängen. Bei Verlust den betroffenen Zugang sperren und Schlüssel erneuern. [Datenschutz und Zugriffsrechte](poop_os/DOCS.de.md) · [Grenzen der Verschlüsselung](poop_os/relay/README.de.md#daten-und-grenzen)

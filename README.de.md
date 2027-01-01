@@ -6,7 +6,9 @@
 
 Wann war das letzte Geschäft? POOP/OS speichert ein eigenes Journal pro Hund auf deinem Home Assistant. Beim Spaziergang genügt nach der Einrichtung ein Tastendruck auf dem iPhone. Zu Hause kannst du Zeiten, Wochentage und Orte vergleichen.
 
-**0.8.0 · Private Vorschau.** Sobald Repository und App-Image für deinen Home Assistant erreichbar sind, öffnet der Button den Installationsdialog. Eine vorhandene lokale Installation hat einen eigenen Datenordner. Vor dem Wechsel die [Hinweise zur Übernahme](poop_os/DOCS.de.md#update-bestehender-installationen) lesen.
+**[0.9.0 · Öffentliche Beta](https://github.com/gerritgutzeit/poop-os/releases/tag/v0.9.0)** · Home Assistant OS · Deutsch und Englisch
+
+Vor dem Test bestehende Installationen sichern. Die Repository-App hat einen eigenen Datenordner. Vor dem Wechsel die [Hinweise zur Übernahme](poop_os/DOCS.de.md#update-bestehender-installationen) lesen.
 
 [![Repository zu Home Assistant hinzufügen](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fgerritgutzeit%2Fpoop-os)
 
@@ -17,6 +19,14 @@ Wann war das letzte Geschäft? POOP/OS speichert ein eigenes Journal pro Hund au
 3. Die angezeigte ID unter **Konfiguration → manager_user_id** eintragen, Zeitzone prüfen, speichern und neu starten. Sprache und ersten Hund wählen.
 
 Für amd64 und aarch64. Zum Einstieg können alle externen Ports geschlossen bleiben.
+
+## Einladung eines Freundes annehmen
+
+1. Unter **Sync → Haushalte** den eigenen öffentlichen Schlüssel an den Gastgeber schicken. Beide Schlüssel über einen zweiten Kanal vergleichen.
+2. In der App-Konfiguration `relay_url` und `relay_token` aus der Einladung eintragen. `relay_admin_token` und `relay_host_url` leer lassen. Speichern und neu starten.
+3. Unter **Sync** den anderen Haushalt mit seinem geprüften Schlüssel hinzufügen und aktualisieren. Zum Test zuerst nur Summen für einen Testhund einmalig teilen. Eine Einladung allein gibt keine Einträge frei.
+
+[Anleitung für Poop Sync](poop_os/relay/README.de.md)
 
 ![Übersicht mit erfundenen Testdaten für Milo](docs/images/desktop.png)
 

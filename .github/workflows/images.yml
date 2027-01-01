@@ -105,6 +105,27 @@ jobs:
             --tag "$IMAGE:sha-$GITHUB_SHA" --push "${{ matrix.context }}"
           docker buildx imagetools inspect "$IMAGE:sha-$GITHUB_SHA" --raw |
             jq -e '[.manifests[].platform | select(.os=="linux") | .architecture] | contains(["amd64","arm64"])'
+      - name: Export release images
+        run: |
+          set -euo pipefail
+          for arch in amd64 arm64; do
+            digest=$(docker buildx imagetools inspect "$IMAGE:sha-$GITHUB_SHA" --raw |
+              jq -er --arg arch "$arch" '.manifests[] | select(.platform.os=="linux" and .platform.architecture==$arch) | .digest')
+            ref="$IMAGE@$digest"
+            docker pull --platform "linux/$arch" "$ref"
+            docker tag "$ref" "$IMAGE:$VERSION"
+            docker image inspect "$IMAGE:$VERSION" --format '{{.Architecture}}' | grep -Fx "$arch"
+            file="${IMAGE##*/}-$VERSION-linux-$arch.tar.gz"
+            docker image save "$IMAGE:$VERSION" | gzip -1 > "$file"
+            gzip -t "$file"
+          done
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: docker-${{ matrix.name }}
+          path: "*.tar.gz"
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5
 
   promote:
     needs: [verify, images]

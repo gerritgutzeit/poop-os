@@ -1,9 +1,9 @@
 name: "POOP / OS"
-version: "0.8.0"
+version: "0.9.0"
 slug: "poop_os"
 url: "https://github.com/gerritgutzeit/poop-os"
 image: "ghcr.io/gerritgutzeit/poop-os"
-description: "Dog journals, maps, statistics and private sharing"
+description: "Beta · Dog journals, maps, statistics and private sharing"
 arch:
   - aarch64
   - amd64

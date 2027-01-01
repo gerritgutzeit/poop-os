@@ -1,3 +1,9 @@
+## 0.9.0
+
+- Erste öffentliche Beta für Home Assistant OS. Das Repository lässt sich über den Button oder den App Store eintragen. Bestehende Installationen vor einem Wechsel sichern und bis zur geprüften Übernahme behalten.
+- Kurzanleitung für eingeladene Haushalte und Prüfungen der Images für AMD64 und ARM64. Der eigene Sync-Server bleibt optional.
+- Docker-Archive und Prüfsummen zum Download. Einladungen, Profile und MQTT-Kennungen behalten ihr Format.
+
 ## 0.8.0
 
 - Eigenes Repository mit englischer und deutscher Anleitung, neutraler App-Kennung und automatischem Bau der beiden Container.

@@ -34,10 +34,10 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Falls du ein lokales Image als Docker-Archiv erhalten hast, kannst du es auf **amd64** neben dem Ordner `relay` ablegen und ohne Neubau starten. Bei öffentlichem Paket reicht `docker compose pull` gefolgt von `docker compose up -d --no-build`.
+Lade für einen Offline-Start das passende [Docker-Archiv](https://github.com/gerritgutzeit/poop-os/releases/tag/v0.9.0) für **amd64** oder **arm64** neben den Ordner `relay`. Prüfe den SHA-256-Wert anhand von `SHA256SUMS`. Für ARM64 im Beispiel den Dateinamen anpassen. Bei öffentlichem Paket reicht `docker compose pull` gefolgt von `docker compose up -d --no-build`.
 
 ```bash
-docker load -i ../poop-sync-relay-0.8.0-linux-amd64.tar.gz
+docker load -i ../poop-sync-relay-0.9.0-linux-amd64.tar.gz
 docker compose up -d --no-build --pull never
 ```
 

@@ -1,3 +1,9 @@
+## 0.9.0
+
+- First public beta for Home Assistant OS. Add the repository from the installation badge or the app store. Keep the existing app and your backups until you have verified any migration.
+- Add a quick guide for invited households and validate the images for amd64 and arm64. Standalone relay hosting remains optional.
+- Publish downloadable Docker archives with checksums. Existing invitations, profiles and MQTT identities keep their format.
+
 ## 0.8.0
 
 - Prepare the Home Assistant repository and multi-platform images for the app and standalone relay. Add English documentation and retain German guides.

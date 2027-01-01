@@ -6,7 +6,9 @@
 
 When was your dog's last poop? Check the dashboard before heading out, log a location from your iPhone and see how your dog's routine changes throughout the week. Each dog has its own journal on your Home Assistant.
 
-**0.8.0 · Private preview.** The installation link is prepared for the public pilot. It requires a repository and container image that your Home Assistant can read. Existing local installations have a separate data directory. Read the [migration notes](poop_os/DOCS.md#backups-and-upgrades) before switching.
+**[0.9.0 · Public beta](https://github.com/gerritgutzeit/poop-os/releases/tag/v0.9.0)** · Home Assistant OS · English and German
+
+Back up any existing installation before testing. Repository installs have a separate data directory. Read the [migration notes](poop_os/DOCS.md#backups-and-upgrades) before switching.
 
 [![Add the POOP/OS repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fgerritgutzeit%2Fpoop-os)
 
@@ -17,6 +19,14 @@ When was your dog's last poop? Check the dashboard before heading out, log a loc
 3. Copy your user ID into **Configuration → manager_user_id**, check the time zone, save and restart. Choose English or German and enter the name of your first dog.
 
 Supported architectures are **amd64** and **aarch64**. You can start with all external ports disabled. MQTT, iPhone pairing, guest access and sync are optional.
+
+## Joining a friend's relay
+
+1. Open **Sync → Households** and give your friend your public key. Compare both public keys over a second channel.
+2. Enter the invitation's `relay_url` and `relay_token` in the app configuration, save and restart. Leave `relay_admin_token` and `relay_host_url` empty.
+3. Add the other household with its verified public key. Refresh **Sync**. Try a one-time share of totals for a test dog first. An invitation alone shares no journal entries.
+
+[More about invitations](poop_os/relay/README.md#join-and-share) · [Beta test checklist](poop_os/RELEASE.md#public-beta-checklist)
 
 ![Milo's sample journal on desktop](docs/images/desktop.png)
 

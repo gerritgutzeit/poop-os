@@ -1,6 +1,6 @@
 # Development and release
 
-0.8.0 is a private preview for Home Assistant OS. The stable repository URL is `https://github.com/gerritgutzeit/poop-os`. Keep this URL and the `poop_os` slug stable.
+0.9.0 is a public beta for Home Assistant OS. The stable repository URL is `https://github.com/gerritgutzeit/poop-os`. Keep this URL and the `poop_os` slug stable.
 
 ## Local checks
 
@@ -20,10 +20,10 @@ Run the development server from `poop_os/backend` with `POOP_OS_DATA_DIR` pointi
 
 Update each requirements.in deliberately. Compile each with `uv pip compile --universal --python-version 3.12 --generate-hashes --no-annotate --no-header requirements.in -o requirements.txt`. Regenerate third-party notices when npm packages change. Use a fresh clone for releases. The workflow runs verification for pull requests and builds on relevant main pushes. It publishes commit-specific GHCR images and tags both with the manifest version only after architecture checks. Bump versions before changing shipped files. Do not republish a stable version. Both package visibilities need separate verification.
 
-## Pilot before public release
+## Public beta checklist
 
-- Verify clean installation on amd64 and aarch64. Check the manager wizard, denied access for another user, locale switching and MQTT discovery. A private Git URL and private GHCR packages cannot be used anonymously. Test private builds locally with the matching image before enabling public installation.
+- Verify clean installation on amd64 and aarch64. Check the manager wizard, denied access for another user, locale switching and MQTT discovery. Start with synthetic data. Report the OS version, architecture and steps to reproduce in a GitHub issue. Remove credentials, log headers, names, private hostnames and locations before posting.
 - Test two independent Home Assistant instances and a real iPhone. Validate offline replay, one-time and continuous shares, the chosen precision, revocation after disconnection, guest limits, device replacement and optional MQTT cleanup. Test both signed shortcut languages.
 - Back up any existing local app including its data. A repository app uses its own Supervisor identifier. Do not uninstall the original or run a second copy of the same identity. Test restoring a copy and compare event counts, device credentials and entity registry identifiers before any migration.
-- Confirm branding and redistribution rights, inspect the signed templates and release archive, check logs for locations and tokens, and validate the private reporting channel. Obtain approval before making source and packages public.
-- Before a stable tag, check anonymous manifest pulls and add the repository from a fresh Home Assistant OS instance. Confirm the button works, update preview wording, verify the release notes and match the Git tag to the app version. Keep experimental status until the pilot passes.
+- Confirm branding and redistribution rights, inspect the signed templates and release archive, check logs for locations and tokens, and validate the private reporting channel.
+- Before a stable tag, check anonymous manifest pulls and add the repository from a fresh Home Assistant OS instance. Confirm the button works, update the status in the README, verify the release notes and match the Git tag to the app version. Keep experimental status until the pilot passes.
