@@ -1,0 +1,61 @@
+## 0.8.0
+
+- Eigenes Repository mit englischer und deutscher Anleitung, neutraler App-Kennung und automatischem Bau der beiden Container.
+- Neue Installationen verwenden poop_os.db. Bestehende Datenbanken und Sensoren behalten ihre Kennungen.
+- Journal im Panel nur für das Verwaltungskonto. Karten werden erst nach Zustimmung geladen. Öffentliche Schnittstellen haben Anfragelimits.
+
+## 0.7.0
+
+- Externe Poop-Sync-Server lassen sich über **Sync → Einladungen & Zugänge** verwalten. Der Linux-Betreiber kann einen Haushalt dazu berechtigen.
+- Einladungen mit Serveradresse, persönlichem Token und öffentlichem Schlüssel kopieren. Letzten Zugriff anzeigen, Token erneuern und Haushalte sperren.
+- Bestehende Sync-Verbindungen funktionieren weiterhin ohne Verwaltungsrechte. Die Freigabe von Hundedaten erfolgt separat.
+
+## 0.6.0
+
+- Poop Sync als optionaler Server in der App mit eigenem Port 8787. Standardmäßig aus. Verwaltung auf Deutsch und Englisch unter **Sync → Serverfreigabe**.
+- Serverzugang und Datenfreigaben getrennt verwalten. Geprüfte Haushalte einladen, Token erneuern, Zugriff sperren und den Austausch pausieren.
+- Eigenständiger Linux-Container mit Docker Compose, optionalem Nginx-Proxy-Manager-Netz und lokaler Verwaltung per `manage.py`. Bestehende Postfächer und Token-Prüfwerte können übernommen werden.
+
+## 0.5.0
+
+- Neuer dreistufiger Assistent für Sprache, Verwaltung, erstes Hundeprofil und optionale Verbindungen.
+- Deutsch und Englisch für die App, Gastseite, Zeitangaben und signierten iPhone-Kurzbefehle. Sprache pro Browser umschaltbar.
+- Neutrale MQTT-Kennungen für neue Installationen. Bestehende Datenbanken behalten Profile und Entitäten und überspringen den Assistenten.
+
+## 0.4.0
+
+- Sichtbarkeit und Schreibrecht für den geteilten Hund getrennt vom Kontingent für eigene Gastprofile einstellbar. Bestehende Zugänge behalten ihre Rechte.
+- Gastprofile mit eigener Geräteverwaltung und Quick Log. Die Verwaltung kann Zugänge nachträglich anpassen.
+- Anleitung und optionale Docker-Netzwerkkonfiguration für Nginx Proxy Manager ergänzt.
+
+## 0.3.0
+
+- Universellen signierten iPhone-Kurzbefehl für Verwaltung und Gäste mit Schreibrecht integriert.
+- Einrichtung mit einmaligem Code, Geräteübersicht und Widerruf pro Hund ergänzt. Die Kopplung erzeugt keinen Eintrag.
+- Quick Log speichert ausstehende Standorte in einer Datei und sendet sie beim nächsten Eintrag erneut. Der Server erkennt Wiederholungen.
+- Datenbank um Geräteschlüssel als Prüfsummen und Empfangsbestätigungen ergänzt. Der bisherige lokale Kurzbefehl bleibt verwendbar.
+
+## 0.2.2
+
+- Schreibweise im Footer auf g.utze.it korrigiert.
+
+## 0.2.1
+
+- Lokalen Supervisor-Socket für MQTT und Portinformationen bevorzugen.
+
+## 0.2.0
+
+- POOP/OS mit Übersicht, Radar, Journal, acht Auswertungen und verbundenen Filtern.
+- Mehrere Hunde, Migration des bisherigen Profils und kompatible Sensoren.
+- Separater Gast-Port und API mit widerrufbaren, hundebezogenen Rechten.
+- Optionaler, verschlüsselter Poop Sync mit eigenem Relay und MQTT-Freigaben.
+- Verwaltung benötigt die konfigurierte manager_user_id. Vor dem Update sichern.
+
+# Changelog
+
+## 0.1.0
+
+- Erste Version der Home-Assistant-App.
+- Ingress-Dashboard mit Karte, geografischen Gruppen und manuellem Eintrag.
+- Externer Schreibendpunkt mit Token für den iPhone-Kurzbefehl.
+- MQTT Discovery für letztes Geschäft, Anzahl heute und Gesamtzahl.

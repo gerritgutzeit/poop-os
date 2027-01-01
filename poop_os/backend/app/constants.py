@@ -1,0 +1,11 @@
+APP_VERSION = "0.8.0"
+DISCOVERY_TOPIC = "homeassistant/device/hanni_poop_map/config"
+AVAILABILITY_TOPIC = "hanni_poop_map/availability"
+STATE_LAST = "hanni_poop_map/state/last_poop"
+STATE_TODAY = "hanni_poop_map/state/count_today"
+STATE_TOTAL = "hanni_poop_map/state/count_total"
+BIRTH_TOPIC = "homeassistant/status"
+SUPERVISOR_IP = "172.30.32.2"
+EXTERNAL_PORT = 8765
+INGRESS_PORT = 8099
+MAX_BODY_BYTES = 4096

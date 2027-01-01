@@ -1,0 +1,624 @@
+<script setup lang="ts">
+import { mapsEnabled } from "./maps"
+import { t, language, locale, useDefault, setLanguage, type Language } from "./i18n"
+import { computed, ref, onMounted, onUnmounted, watch, defineAsyncComponent, nextTick } from "vue"
+import { api, ApiError, login, type User } from "./api"
+import { analysis, duration, pad, week as deWeek } from "./geo/analytics"
+import { shiftDay, dayKey, zonedParts, formatAbsolute, formatRelative } from "./geo/time"
+import { clusterEvents, type GeoPoint, type GeoCluster } from "./geo/cluster"
+import type { Stats, EventItem } from "./types"
+import Radar from "./components/Radar.vue"
+import Bars from "./components/Bars.vue"
+import EventSheet from "./components/EventSheet.vue"
+import Onboarding from "./components/Onboarding.vue"
+import Settings from "./components/Settings.vue"
+import SyncPanel from "./components/SyncPanel.vue"
+import mark from "./mark.svg"
+const AddSheet = defineAsyncComponent(() => import("./components/AddSheet.vue"))
+const revision = import.meta.env.VITE_SOURCE_REVISION || "main"
+const sourceURL = "https://github.com/gerritgutzeit/poop-os/tree/" + revision
+const MapView = defineAsyncComponent(() => import("./components/MapView.vue"))
+const user = ref<User>(),
+  dog = ref(""),
+  page = ref("Übersicht"),
+  token = ref(""),
+  locked = ref(false)
+const stats = ref<Stats>(),
+  events = ref<EventItem[]>([]),
+  now = ref(new Date()),
+  saving = ref(false),
+  error = ref("")
+const dialog = ref<HTMLDialogElement>(),
+  selected = ref<GeoCluster>(),
+  adding = ref(false)
+const range = ref("Alle"),
+  from = ref(""),
+  until = ref(""),
+  weekday = ref(-1),
+  hour = ref(-1),
+  source = ref(""),
+  radius = ref(
+    Math.max(
+      1,
+      Math.min(
+        200,
+        Number(localStorage.getItem("poop-os.radius") ?? localStorage.getItem("hanni-poop-map.radius")) || 25,
+      ),
+    ),
+  ),
+  limit = ref(30)
+const week = computed(() =>
+  language.value === "de" ? deWeek : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+)
+const zone = computed(() => stats.value?.timezone || "Europe/Berlin")
+const name = computed(() => user.value?.dogs.find((d) => d.id === dog.value)?.name || "")
+const full = computed(() => user.value?.access !== "stats")
+const nav = computed(() => [
+  "Übersicht",
+  ...(full.value ? ["Statistik", "Karte", "Journal"] : []),
+  ...(user.value?.manager ? ["Sync"] : []),
+  "System",
+])
+const today = computed(() => dayKey(now.value, zone.value))
+const clock = computed(() => zonedParts(now.value, zone.value))
+const rows = computed(() =>
+  events.value.filter((e) => {
+    const t = new Date(e.occurred_at),
+      date = dayKey(t, zone.value)
+    if (range.value === "Zeitraum") {
+      if ((from.value && date < from.value) || (until.value && date > until.value)) return false
+    } else if (range.value !== "Alle" && date < shiftDay(today.value, 1 - parseInt(range.value))) return false
+    return (
+      (weekday.value < 0 || (new Date(date).getUTCDay() + 6) % 7 === weekday.value) &&
+      (hour.value < 0 || Math.floor(+zonedParts(t, zone.value).hour / 3) === hour.value) &&
+      (!source.value || source.value === e.source)
+    )
+  }),
+)
+const points = computed<GeoPoint[]>(() =>
+  rows.value.map((e) => ({
+    id: e.id,
+    latitude: e.latitude,
+    longitude: e.longitude,
+    occurredAt: e.occurred_at,
+  })),
+)
+const groups = computed(() =>
+  clusterEvents(points.value, Math.max(1, Math.min(200, radius.value || 1))).sort(
+    (a, b) => b.count - a.count,
+  ),
+)
+const writable = computed(
+  () => new Set(events.value.filter((e) => e.editable && user.value?.editor).map((e) => e.id)),
+)
+const a = computed(() => analysis(rows.value, zone.value))
+const labels = Array.from({ length: 24 }, (_, i) => pad(i))
+const calendar = computed(() => {
+  const dates = a.value.dates
+  if (!dates.length) return []
+  const start = dates[0],
+    end = dates.at(-1)!
+  const days = []
+  for (let d = start; d <= end && days.length < 366; d = shiftDay(d, 1)) days.push(d)
+  return days
+})
+function clear() {
+  range.value = "Alle"
+  from.value = ""
+  until.value = ""
+  weekday.value = -1
+  hour.value = -1
+  source.value = ""
+  limit.value = 30
+}
+function go(to: string) {
+  page.value = to
+  window.scrollTo(0, 0)
+}
+function filterSlot(i: number, j: number) {
+  weekday.value = i
+  hour.value = j
+  go("Journal")
+}
+function day(d: string) {
+  clear()
+  range.value = "Zeitraum"
+  from.value = until.value = d
+  go("Journal")
+}
+let seq = 0,
+  timer = 0
+function logout() {
+  mapsEnabled.value = false
+  seq++
+  login("")
+  locked.value = true
+  user.value = undefined
+  stats.value = undefined
+  events.value = []
+  dog.value = ""
+  close()
+  clear()
+  go("Übersicht")
+}
+async function init(id = "") {
+  try {
+    error.value = ""
+    if (token.value) login(token.value.trim())
+    token.value = ""
+    const me = await api<User>("profiles")
+    user.value = me
+    locked.value = false
+    if (me.onboarding) return
+    if (!me.guest) useDefault(me.language)
+    await choose(id || me.dogs[0].id)
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 401) {
+      if (locked.value) error.value = e.message
+      logout()
+    } else error.value = String(e)
+  }
+}
+async function complete(page: string) {
+  await init()
+  if (user.value && !user.value.onboarding) go(page)
+}
+async function choose(id: string) {
+  dog.value = id
+  if (user.value?.guest) {
+    const active = user.value.dogs.find((d) => d.id === id)
+    user.value.editor = !!active?.editor
+    user.value.access = active?.access ?? "stats"
+    if (!nav.value.includes(page.value)) go("Übersicht")
+  }
+  clear()
+  events.value = []
+  stats.value = undefined
+  close()
+  await refresh()
+}
+async function refresh() {
+  if (!dog.value) return
+  const n = ++seq
+  try {
+    const res = await api<{
+      events: EventItem[]
+      stats: Stats
+      rights?: Pick<User, "editor" | "access" | "dog_limit">
+    }>("dogs/" + dog.value + "/data?revision=" + encodeURIComponent(stats.value?.revision || ""))
+    if (n !== seq) return
+    if (res.events) events.value = res.events
+    if (user.value?.guest && res.rights) {
+      const me = user.value
+      if ((me.editor && !res.rights.editor) || me.access !== res.rights.access) close()
+      Object.assign(me, res.rights)
+      const active = me.dogs.find((d) => d.id === dog.value)
+      if (active) Object.assign(active, { editor: me.editor, access: me.access })
+      if (!nav.value.includes(page.value)) go("Übersicht")
+    }
+    stats.value = res.stats
+    now.value = new Date(res.stats.server_time)
+    error.value = ""
+  } catch (e) {
+    if (n !== seq) return
+    if (e instanceof ApiError && [401, 403].includes(e.status) && user.value?.guest) logout()
+    error.value = String(e)
+  }
+}
+async function save(method: string, id = "", data?: object) {
+  if (saving.value) return
+  saving.value = true
+  try {
+    await api("dogs/" + dog.value + "/events" + (id ? "/" + id : ""), method, data)
+    close()
+    await refresh()
+  } catch (e) {
+    error.value = String(e)
+  } finally {
+    saving.value = false
+  }
+}
+function close() {
+  dialog.value?.close()
+  adding.value = false
+  selected.value = undefined
+}
+async function open(item?: GeoCluster) {
+  error.value = ""
+  selected.value = item
+  adding.value = !item
+  await nextTick()
+  dialog.value?.showModal()
+}
+function detail(id: string) {
+  const p = points.value.find((x) => x.id === id)
+  if (p) open({ ...p, lastOccurredAt: p.occurredAt, count: 1, events: [p] })
+}
+function focusGroup(id: string) {
+  const g = groups.value.find((g) => g.id === id)
+  if (g) open(g)
+}
+onMounted(() => {
+  init()
+  timer = window.setInterval(() => {
+    if (!dialog.value?.open && !document.hidden) refresh()
+  }, 20000)
+})
+onUnmounted(() => clearInterval(timer))
+watch(radius, (n) => localStorage.setItem("poop-os.radius", String(n)))
+watch(page, () => (limit.value = 30))
+</script>
+<template>
+  <div class="shell">
+    <header class="mast">
+      <button class="brand" @click="go('Übersicht')" :aria-label="t('Poop OS Übersicht')">
+        <img :src="mark" alt="" /><span>POOP<i>/</i>OS</span>
+      </button>
+      <nav v-if="user && !user.onboarding">
+        <button
+          v-for="tab in nav"
+          :key="tab"
+          :aria-current="page === tab ? 'page' : undefined"
+          @click="go(tab)"
+        >
+          {{ t(tab) }}
+        </button>
+      </nav>
+      <div class="profile-tools">
+        <div class="identity" v-if="user && !user.onboarding">
+          <span class="led"></span
+          ><select
+            :value="dog"
+            :aria-label="t('Hundeprofil')"
+            @change="choose(($event.target as HTMLSelectElement).value)"
+          >
+            <option v-for="d in user.dogs" :value="d.id" :key="d.id">{{ d.name }}</option>
+          </select>
+        </div>
+        <select
+          class="language"
+          :value="language"
+          :aria-label="t('Sprache')"
+          @change="setLanguage(($event.target as HTMLSelectElement).value as Language)"
+        >
+          <option value="de" lang="de">DE</option>
+          <option value="en" lang="en">EN</option>
+        </select>
+      </div>
+    </header>
+    <p v-if="error" role="alert" class="warn">
+      {{ error }} <button @click="dog ? refresh() : init()">{{ t("Erneut versuchen") }}</button>
+    </p>
+    <form v-if="locked" class="login" @submit.prevent="init()">
+      <small>{{ t("01 // Gastzugang") }}</small>
+      <h1>{{ t("Willkommen") }}<i>/</i></h1>
+      <p>
+        {{ t("Gib deinen persönlichen Zugangsschlüssel ein. Der Zugang gilt bis zum Neuladen der Seite.") }}
+      </p>
+      <input
+        :aria-label="t('Zugangsschlüssel')"
+        type="password"
+        autocomplete="off"
+        required
+        v-model="token"
+        :placeholder="t('Zugangsschlüssel')"
+      /><button class="primary">{{ t("Anmelden ↗") }}</button>
+    </form>
+    <Onboarding v-else-if="user?.onboarding" :user="user" @complete="complete" @retry="init()" />
+    <p v-else-if="!stats && !error" class="muted">{{ t("Daten werden geladen …") }}</p>
+    <main v-else-if="user && stats">
+      <template v-if="page === 'Übersicht'">
+        <section class="hero">
+          <div>
+            <small class="status"
+              ><i>01</i> // {{ user.guest ? t("Gastzugang") : "Poop Map" }} &nbsp; · &nbsp;
+              {{ new Date(today).toLocaleDateString(locale, { timeZone: "UTC", dateStyle: "medium" }) }}
+              &nbsp; {{ clock.hour }}:{{ clock.minute }}</small
+            >
+            <h1 :class="{ long: name.length > 7 }">{{ name }}<i>/</i></h1>
+            <div v-if="full" class="last">
+              <div>
+                <small>{{ t("Letztes Geschäft") }}</small>
+                <h2>
+                  {{
+                    stats.last_poop
+                      ? formatRelative(stats.last_poop.occurred_at, now)
+                      : t("Noch kein Eintrag")
+                  }}
+                </h2>
+              </div>
+              <button v-if="user.editor" class="primary" @click="open()">{{ t("+ Eintrag") }}</button>
+            </div>
+          </div>
+          <button v-if="full" class="scope" @click="go('Karte')" :aria-label="t('Karte öffnen')">
+            <Radar
+              :points="
+                events.map((e) => ({
+                  id: e.id,
+                  occurredAt: e.occurred_at,
+                  latitude: e.latitude,
+                  longitude: e.longitude,
+                }))
+              "
+            />
+            <small>Radar ↗</small>
+          </button>
+        </section>
+        <section class="strip">
+          <div
+            v-for="pair in [
+              ['Heute', stats.count_today],
+              ['7 Tage', stats.count_7d],
+              ['30 Tage', stats.count_30d],
+              ['Gesamt', stats.count_total],
+            ]"
+            :key="pair[0]"
+          >
+            <small>{{ t(String(pair[0])) }}</small><strong>{{ pad(Number(pair[1])) }}</strong>
+          </div>
+        </section>
+      </template>
+      <template v-else>
+        <div class="pageTitle">
+          <div>
+            <small>{{ pad(nav.indexOf(page) + 1) }} // {{ name }}</small>
+            <h1>{{ t(page) }}<i>/</i></h1>
+          </div>
+          <button v-if="user.editor && ['Journal', 'Karte'].includes(page)" class="primary" @click="open()">
+            {{ t("+ Eintrag") }}
+          </button>
+        </div>
+      </template>
+      <template v-if="full && ['Übersicht', 'Karte', 'Journal', 'Statistik'].includes(page)">
+        <div class="tools">
+          <div class="segments">
+            <button
+              v-for="r in ['Alle', '7 Tage', '30 Tage', 'Zeitraum']"
+              :key="r"
+              :aria-pressed="range === r"
+              @click="range = r"
+            >
+              {{ t(r) }}
+            </button>
+          </div>
+          <template v-if="range === 'Zeitraum'"
+            ><input :aria-label="t('Von')" v-model="from" type="date" :max="until || today" /><input
+              :aria-label="t('Bis')"
+              v-model="until"
+              type="date"
+              :min="from"
+              :max="today"
+          /></template>
+          <select v-model="weekday" :aria-label="t('Wochentag')">
+            <option :value="-1">{{ t("Alle Tage") }}</option>
+            <option v-for="(w, i) in week" :key="w" :value="i">{{ w }}</option>
+          </select>
+          <select v-model="hour" :aria-label="t('Tageszeit')">
+            <option :value="-1">{{ t("Alle Uhrzeiten") }}</option>
+            <option v-for="i in 8" :key="i" :value="i - 1">
+              {{ pad((i - 1) * 3) }}–{{ pad(i * 3) }} {{ t("Uhr") }}
+            </option>
+          </select>
+          <select v-model="source" :aria-label="t('Quelle')">
+            <option value="">{{ t("Alle Quellen") }}</option>
+            <option value="manual">{{ t("Manuell") }}</option>
+            <option value="ios_shortcut">iPhone</option>
+          </select>
+          <button
+            v-if="range !== 'Alle' || weekday !== -1 || hour !== -1 || source"
+            class="link"
+            @click="clear"
+          >
+            {{ t("Zurücksetzen") }}
+          </button>
+          <small>{{ rows.length }} {{ t("Treffer") }}</small>
+        </div>
+        <p v-if="!rows.length" class="muted">{{ t("Keine Einträge für diese Auswahl.") }}</p>
+        <template v-else>
+          <section v-if="page === 'Übersicht' || page === 'Statistik'" class="grid2">
+            <article>
+              <div class="line">
+                <small>{{ t("01 // Tagesrhythmus") }}</small><small>{{ t("Uhrzeit") }}</small>
+              </div>
+              <h2>{{ pad(a.peak) }}–{{ pad((a.peak + 3) % 24) }} {{ t("Uhr") }}</h2>
+              <p>
+                {{ a.peakCount }} {{ t("von") }} {{ rows.length }}
+                {{ t("Einträgen im stärksten 3-Stunden-Fenster") }}
+              </p>
+              <Bars :values="a.hours" :labels="labels" :unit="language === 'de' ? ' Uhr' : ':00'" />
+            </article>
+            <article>
+              <div class="line">
+                <small>{{ t("02 // Wochentage") }}</small><small>{{ t("Anzahl") }}</small>
+              </div>
+              <h2>{{ a.days.size }} {{ t("Tage") }}</h2>
+              <p>{{ t("mit Eintrag in einer Spanne von") }} {{ a.span }} {{ t("Tagen") }}</p>
+              <Bars :values="a.weekdays" :labels="week" />
+            </article>
+            <template v-if="page === 'Statistik'">
+              <article>
+                <small>{{ t("03 // Abstände in der Auswahl") }}</small>
+                <h2>{{ duration(a.quantiles[1]) }}</h2>
+                <p>{{ t("Median aus") }} {{ a.gaps.length }} {{ t("Abständen") }}</p>
+                <div
+                  class="metric"
+                  v-for="(label, i) in ['Unteres Viertel', 'Median', 'Oberes Viertel']"
+                  :key="label"
+                >
+                  <span>{{ t(label) }}</span><b>{{ duration(a.quantiles[i]) }}</b>
+                </div>
+                <details v-if="a.close.length">
+                  <summary>{{ a.close.length }} {{ t("Abstände bis 30 Minuten") }}</summary>
+                  <button class="log" v-for="e in a.close" :key="e.id" @click="detail(e.id)">
+                    {{ formatAbsolute(e.occurred_at, now, zone) }} ↗
+                  </button>
+                </details>
+              </article>
+              <article>
+                <small>{{ t("04 // Tageszeit × Wochentag") }}</small>
+                <h2>{{ t("Aktivität") }}</h2>
+                <div class="heat">
+                  <span></span><small v-for="i in 8" :key="i">{{ pad((i - 1) * 3) }}</small>
+                  <template v-for="(row, i) in a.matrix" :key="i"
+                    ><small>{{ week[i] }}</small
+                    ><button
+                      v-for="(n, j) in row"
+                      :key="j"
+                      :style="{
+                        background: 'rgba(0,230,118,' + (n / Math.max(1, ...a.matrix.flat())) * 0.46 + ')',
+                      }"
+                      :aria-label="week[i] + ' ' + j * 3 + (language === 'de' ? ' Uhr, ' : ':00, ') + n"
+                      @click="filterSlot(i, j)"
+                    >
+                      {{ n || "·" }}
+                    </button></template
+                  >
+                </div>
+                <p>{{ t("Je 3 Stunden · Zelle öffnet das Journal") }}</p>
+              </article>
+              <article>
+                <small>{{ t("05 // Kalendertage") }}</small>
+                <h2>{{ a.bestRun }} {{ t("in Folge") }}</h2>
+                <p>
+                  {{ a.span - a.days.size }} {{ t("Tage ohne Eintrag zwischen erstem und letztem Treffer") }}
+                </p>
+                <div class="calendar">
+                  <button
+                    v-for="date in calendar"
+                    :key="date"
+                    :title="date"
+                    :aria-label="date + ' ' + (a.days.get(date) || 0)"
+                    :style="{
+                      background: 'rgba(0,230,118,' + Math.min(0.6, (a.days.get(date) || 0) * 0.13) + ')',
+                    }"
+                    @click="day(date)"
+                  >
+                    <small>{{ date.slice(8) }}.{{ date.slice(5, 7) }}</small
+                    >{{ a.days.get(date) || "–" }}
+                  </button>
+                </div>
+                <p v-if="a.span > 366">{{ t("Erste 366 Tage · Zeitraum eingrenzen") }}</p>
+              </article>
+              <article>
+                <small>{{ t("06 // Lieblingsorte") }}</small>
+                <h2>{{ groups.length }} {{ t("Orte") }}</h2>
+                <label
+                  >{{ t("Gruppierung bis") }} {{ radius }} m
+                  <input type="range" min="1" max="200" v-model.number="radius"
+                /></label>
+                <button class="log" v-for="(g, i) in groups.slice(0, 5)" :key="g.id" @click="open(g)">
+                  <small>{{ pad(i + 1) }}</small>{{ g.count }} {{ t("Einträge ·") }}
+                  {{ new Set(g.events.map((e) => dayKey(new Date(e.occurredAt), zone))).size }}
+                  {{ t("Tage ↗") }}
+                </button>
+                <p v-if="rows.every((e) => !e.accuracy_m)">
+                  {{ t("GPS-Genauigkeit unbekannt. Die Gruppierung ist eine Näherung.") }}
+                </p>
+              </article>
+              <article>
+                <small>{{ t("07 // Monatsvergleich") }}</small>
+                <div v-for="[m, n] in a.months" class="metric" :key="m">
+                  <span>{{ m }}</span><meter min="0" :max="Math.max(...a.months.values())" :value="n" /><b>{{
+                    n
+                  }}</b>
+                </div>
+              </article>
+              <article>
+                <small>{{ t("08 // Erfassung") }}</small>
+                <h2>
+                  {{
+                    (rows.length / a.days.size).toLocaleString(locale, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })
+                  }}
+                </h2>
+                <p>{{ t("Einträge pro dokumentiertem Tag") }}</p>
+                <div class="metric">
+                  iPhone<b>{{ rows.filter((e) => e.source === "ios_shortcut").length }}</b>
+                </div>
+                <div class="metric">
+                  {{ t("Manuell") }}<b>{{ rows.filter((e) => e.source === "manual").length }}</b>
+                </div>
+              </article>
+            </template>
+          </section>
+          <div v-if="page === 'Karte'">
+            <div class="line">
+              <label
+                >{{ t("Orte bündeln ·") }} {{ radius }} m
+                <input type="range" min="1" max="200" v-model.number="radius" /></label
+              ><small>{{ groups.length }} {{ t("Orte") }}</small>
+            </div>
+            <div class="mapBox">
+              <MapView :key="language" :points="points" :radius="radius" dark @select="focusGroup" />
+            </div>
+          </div>
+          <section v-if="['Journal', 'Übersicht'].includes(page)" class="journal">
+            <div class="line">
+              <small>Journal // {{ name }}</small
+              ><button v-if="page === 'Übersicht'" class="link" @click="go('Statistik')">
+                {{ t("Alle Statistiken ↗") }}
+              </button>
+            </div>
+            <button
+              v-for="e in rows.slice(0, page === 'Journal' ? limit : 5)"
+              :key="e.id"
+              class="log"
+              @click="detail(e.id)"
+            >
+              <strong>{{ formatAbsolute(e.occurred_at, now, zone) }}</strong><small>{{
+                e.source === "manual" ? t("Manuell") : "iPhone"
+              }}</small
+              ><span>↗</span>
+            </button>
+            <button v-if="page === 'Journal' && rows.length > limit" class="link" @click="limit += 30">
+              {{ t("Weitere laden ↓") }}</button><button
+              v-if="page === 'Übersicht'"
+              class="link"
+              @click="go('Journal')"
+            >
+              {{ t("Zum Journal ↗") }}
+            </button>
+          </section>
+        </template>
+      </template>
+      <Settings :key="dog" v-if="page === 'System'" :user="user" :dog="dog" @logout="logout" @reload="init" />
+      <SyncPanel v-if="page === 'Sync' && user.manager" :dog="dog" :key="dog" :dogs="user.dogs" />
+    </main>
+    <footer>
+      <small>POOP<i>/</i>OS &nbsp; // &nbsp; v0.8.0</small
+      ><a class="source" :href="sourceURL" target="_blank" rel="noopener noreferrer"
+        ><small>{{ t("Quellcode") }} ↗</small></a
+      ><a class="source" href="./third-party.txt" target="_blank" rel="noopener noreferrer"
+        ><small>{{ t("Lizenzen") }} ↗</small></a
+      ><small><span style="text-transform: none">g.utze.it</span> &nbsp; · &nbsp; Hamburg, DE</small>
+    </footer>
+    <dialog ref="dialog" @cancel="close" :aria-label="t('Eintrag')">
+      <p class="warn" v-if="error" role="alert">{{ error }}</p>
+      <AddSheet
+        v-if="adding"
+        :time-zone="zone"
+        dark
+        @close="close"
+        @save="save('POST', '', { ...$event, source: 'manual' })"
+      />
+      <EventSheet
+        v-if="selected"
+        :cluster="selected"
+        :editable="writable"
+        :now="now"
+        :time-zone="zone"
+        @close="close"
+        @save="
+          save('PATCH', $event.id, {
+            latitude: $event.latitude,
+            longitude: $event.longitude,
+            occurred_at: $event.occurred_at,
+          })
+        "
+        @remove="save('DELETE', $event)"
+      />
+    </dialog>
+  </div>
+</template>

@@ -1,0 +1,29 @@
+configuration:
+  api_token:
+    name: API-Schlüssel
+    description: "Schlüssel für den externen Schreibzugriff. Leer lassen, damit die App beim ersten Start einen Schlüssel erzeugt."
+  timezone:
+    name: Zeitzone
+    description: "IANA-Zeitzone für den lokalen Kalendertag. Standard ist Europe/Berlin."
+  log_level:
+    name: Logstufe
+    description: "Wie ausführlich die App schreibt. Koordinaten und Schlüssel erscheinen nie im Log."
+  manager_user_id:
+    name: "Home-Assistant-Benutzer-ID für die Verwaltung"
+    description: "Benutzer-ID aus dem Einrichtungsassistenten eintragen, speichern und die App neu starten. Nur dieses Konto kann die Einrichtung abschließen."
+  public_url:
+    name: "HTTPS-Adresse der Gastseite"
+  relay_host_url:
+    name: "Eigener Sync-Server · HTTPS-Adresse"
+    description: "Nur zum Hosten. Eigene HTTPS-Adresse ohne Pfad und getrennt vom Gastzugang verwenden. relay_url und relay_token leer lassen. Nach dem Neustart unter Sync aktivieren."
+  relay_url:
+    name: "Poop Sync · HTTPS-Adresse des Relays"
+  relay_token:
+    name: "Poop Sync · privater Zugangsschlüssel"
+  relay_admin_token:
+    name: "Poop Sync · Verwaltungsschlüssel"
+    description: "Optional. Nur für den Betreiber eines externen Servers. Nie an eingeladene Haushalte weitergeben."
+network:
+  8787/tcp: "Poop Sync Relay. Nur für den HTTPS-Proxy des eigenen Sync-Servers."
+  8766/tcp: "Gastseite und API für Nginx Proxy Manager. Nur in Verbindung mit public_url verwenden."
+  8765/tcp: "Shortcut-API. Host-Port setzen, zum Beispiel 8765. Ohne Host-Port ist der Endpunkt von außen nicht erreichbar."

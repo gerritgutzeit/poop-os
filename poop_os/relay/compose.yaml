@@ -1,0 +1,14 @@
+services:
+  relay:
+    image: ghcr.io/gerritgutzeit/poop-sync-relay:0.8.0
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8080"
+    volumes:
+      - messages:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  messages:

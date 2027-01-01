@@ -1,0 +1,29 @@
+configuration:
+  api_token:
+    name: API token
+    description: "Token for the external write endpoint. Leave empty to generate one on first start."
+  timezone:
+    name: Time zone
+    description: "IANA time zone used for the local calendar day. Default is Europe/Berlin."
+  log_level:
+    name: Log level
+    description: "How much detail to write. Coordinates and tokens are never logged."
+  manager_user_id:
+    name: "Home Assistant manager user ID"
+    description: "Enter the user ID shown in the setup wizard, save and restart the app. Only this account can complete setup."
+  public_url:
+    name: "Guest HTTPS origin"
+  relay_host_url:
+    name: "Host a sync server · HTTPS address"
+    description: "For hosting only. Use a dedicated HTTPS origin without a path. Leave relay_url and relay_token empty. Restart and enable hosting under Sync."
+  relay_url:
+    name: "Poop Sync relay HTTPS origin"
+  relay_token:
+    name: "Poop Sync private access token"
+  relay_admin_token:
+    name: "Poop Sync · administration token"
+    description: "Optional. For the operator of an external relay only. Never share this with invited households."
+network:
+  8787/tcp: "Poop Sync relay. Use only with a dedicated HTTPS proxy for hosting."
+  8766/tcp: "Guest API and web page. Use only with public_url and HTTPS reverse proxy."
+  8765/tcp: "Shortcut API. Set a host port, for example 8765. Without a host port the endpoint is not reachable from outside."

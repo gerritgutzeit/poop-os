@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.shortcut binary
+*.png binary
+poop_os/frontend/public/third-party.txt -whitespace

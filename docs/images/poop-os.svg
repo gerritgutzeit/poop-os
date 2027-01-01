@@ -1,0 +1,35 @@
+<svg viewBox="0 0 1280 396" xmlns="http://www.w3.org/2000/svg" width="1280" height="396" role="img" aria-labelledby="title desc">
+<title id="title">POOP/OS</title>
+<desc id="desc">Local dog journals for Home Assistant. A mint radar traces the places a dog visits.</desc>
+<defs>
+<radialGradient id="glow"><stop stop-color="#00e676" stop-opacity=".24"/><stop offset="1" stop-color="#00e676" stop-opacity="0"/></radialGradient>
+<linearGradient id="slice" x2="1" y2="1"><stop stop-color="#00e676" stop-opacity="0"/><stop offset=".48" stop-color="#00e676" stop-opacity=".12"/><stop offset="1" stop-color="#00e676" stop-opacity=".64"/></linearGradient>
+</defs>
+<rect width="1280" height="396" fill="#0e1013"/>
+<path d="M56 80H1224M56 331H1224" stroke="#31373c"/>
+<g fill="#a9b5b5" font-family="monospace" font-size="15" letter-spacing="2">
+<text x="58" y="52"><tspan fill="#00e676">01 //</tspan> HOME ASSISTANT OS</text>
+<text x="58" y="369">JOURNAL · STATS · MAPS · SYNC</text>
+<text x="1220" y="369" text-anchor="end">BY G.UTZE.IT</text>
+</g>
+<g transform="translate(60 145) scale(1.84)"><path fill="#f3f2ec" d="M0 53V26A25 25 0 0 1 47 14L39 22A14 14 0 0 0 11 26V53ZM14 53L66 1H81L29 53ZM83 4A26 26 0 1 1 49 39L57 31A15 15 0 1 0 75 12Z"/></g>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="261" y="244" font-size="139" letter-spacing="-6" font-weight="900" fill="#f3f2ec">POOP<tspan fill="#00e676">/</tspan>OS</text>
+<text x="61" y="298" font-size="26" fill="#b4bcbe">A private journal for every dog in your household.</text>
+</g>
+<g transform="translate(1037 198)">
+<circle r="193" fill="#0e1013"/><circle r="192" fill="url(#glow)"/>
+<g stroke="#3a5146" fill="none">
+<circle r="164"/><circle r="124"/><circle r="84"/><circle r="44"/>
+<circle r="176" stroke-dasharray="2 8" stroke-width="5"/>
+<path d="M-183 0H183M0 -183V183M-116 -116L116 116M116 -116L-116 116"/>
+</g>
+<path d="M0 0L0 -164A164 164 0 0 1 130 -100Z" fill="url(#slice)"/>
+<path d="M0 0L130 -100" stroke="#00e676" stroke-width="2"/>
+<g fill="#00e676">
+<circle r="6"/><circle r="5" cx="71" cy="-66"/><circle r="4" cx="68" cy="-82"/>
+<circle r="3" cx="61" cy="-69"/><circle r="7" cx="-46" cy="37"/><circle r="3" cx="-59" cy="44"/>
+<circle r="4" cx="9" cy="99"/><circle r="3" cx="58" cy="13"/><circle r="5" cx="-90" cy="-54"/>
+<circle r="2" cx="-68" cy="-19"/><circle r="3" cx="107" cy="82"/><circle r="3" cx="-14" cy="-135"/></g>
+<circle cx="71" cy="-66" r="13" stroke="#00e676" fill="none"/>
+</g></svg>

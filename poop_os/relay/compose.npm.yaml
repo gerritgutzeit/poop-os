@@ -1,0 +1,10 @@
+services:
+  relay:
+    networks:
+      proxy:
+        aliases:
+          - poop-sync-relay
+networks:
+  proxy:
+    external: true
+    name: ${NPM_NETWORK:?Set NPM_NETWORK to the network shared with Nginx Proxy Manager}

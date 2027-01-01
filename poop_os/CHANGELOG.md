@@ -1,0 +1,12 @@
+## 0.8.0
+
+- Prepare the Home Assistant repository and multi-platform images for the app and standalone relay. Add English documentation and retain German guides.
+- Use `poop_os` as the new repository slug. New journals use `poop_os.db`. Keep older database files and MQTT identities when the original data directory is available. Refuse ambiguous directories with two databases.
+- Restrict journal access in the panel to the manager. Ask before contacting the map provider. Limit API traffic on the external listeners.
+- Update the test toolchain, lock Python dependencies with hashes and include third-party notices and a source link.
+
+## Earlier private builds
+
+0.7 added delegated administration for the external relay. 0.6 added built-in hosting. 0.5 introduced setup, translation and neutral MQTT identities. Earlier versions implemented guest profiles, Quick Log and the journal.
+
+[Full German history](CHANGELOG.de.md)

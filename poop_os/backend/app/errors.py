@@ -1,0 +1,12 @@
+class AppError(Exception):
+    def __init__(self, code: str, message: str, status: int) -> None:
+        super().__init__(message)
+        self.code = code
+        self.message = message
+        self.status = status
+
+
+class DatabaseCorruptError(Exception):
+    def __init__(self, path: str) -> None:
+        super().__init__(path)
+        self.path = path
