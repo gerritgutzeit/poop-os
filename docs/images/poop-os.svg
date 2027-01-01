@@ -10,11 +10,11 @@
 <g fill="#a9b5b5" font-family="monospace" font-size="15" letter-spacing="2">
 <text x="58" y="52"><tspan fill="#00e676">01 //</tspan> HOME ASSISTANT OS</text>
 <text x="58" y="369">JOURNAL · STATS · MAPS · SYNC</text>
-<text x="1220" y="369" text-anchor="end">BY G.UTZE.IT</text>
+<text x="790" y="369" text-anchor="end">BY G.UTZE.IT</text>
 </g>
 <g transform="translate(60 145) scale(1.84)"><path fill="#f3f2ec" d="M0 53V26A25 25 0 0 1 47 14L39 22A14 14 0 0 0 11 26V53ZM14 53L66 1H81L29 53ZM83 4A26 26 0 1 1 49 39L57 31A15 15 0 1 0 75 12Z"/></g>
 <g font-family="Arial, Helvetica, sans-serif">
-<text x="261" y="244" font-size="139" letter-spacing="-6" font-weight="900" fill="#f3f2ec">POOP<tspan fill="#00e676">/</tspan>OS</text>
+<text x="265" y="244" textLength="525" lengthAdjust="spacingAndGlyphs" font-size="128" letter-spacing="-6" font-weight="900" fill="#f3f2ec">POOP<tspan fill="#00e676">/</tspan>OS</text>
 <text x="61" y="298" font-size="26" fill="#b4bcbe">A private journal for every dog in your household.</text>
 </g>
 <g transform="translate(1037 198)">
