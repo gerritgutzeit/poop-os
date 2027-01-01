@@ -159,6 +159,16 @@ async function init(id = "") {
     } else error.value = String(e)
   }
 }
+async function refreshManagerProfiles() {
+  const account = user.value
+  if (!account?.manager) return
+  try {
+    const me = await api<User>("profiles")
+    if (user.value === account) account.dogs = me.dogs
+  } catch (e) {
+    error.value = String(e)
+  }
+}
 async function complete(page: string) {
   await init()
   if (user.value && !user.value.onboarding) go(page)
@@ -303,6 +313,9 @@ watch(page, () => (limit.value = 30))
         v-model="token"
         :placeholder="t('Zugangsschlüssel')"
       /><button class="primary">{{ t("Anmelden ↗") }}</button>
+      <a class="link" href="./api-docs" target="_blank" rel="noopener noreferrer">{{
+        t("API-Dokumentation öffnen ↗")
+      }}</a>
     </form>
     <Onboarding v-else-if="user?.onboarding" :user="user" @complete="complete" @retry="init()" />
     <p v-else-if="!stats && !error" class="muted">{{ t("Daten werden geladen …") }}</p>
@@ -583,11 +596,19 @@ watch(page, () => (limit.value = 30))
           </section>
         </template>
       </template>
-      <Settings :key="dog" v-if="page === 'System'" :user="user" :dog="dog" @logout="logout" @reload="init" />
+      <Settings
+        :key="dog"
+        v-if="page === 'System'"
+        :user="user"
+        :dog="dog"
+        @logout="logout"
+        @reload="init"
+        @refresh-friends="refreshManagerProfiles"
+      />
       <SyncPanel v-if="page === 'Sync' && user.manager" :dog="dog" :key="dog" :dogs="user.dogs" />
     </main>
     <footer>
-      <small>POOP<i>/</i>OS &nbsp; // &nbsp; v0.9.0</small
+      <small>POOP<i>/</i>OS &nbsp; // &nbsp; v0.10.1</small
       ><a class="source" :href="sourceURL" target="_blank" rel="noopener noreferrer"
         ><small>{{ t("Quellcode") }} ↗</small></a
       ><a class="source" href="./third-party.txt" target="_blank" rel="noopener noreferrer"

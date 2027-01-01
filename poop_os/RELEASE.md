@@ -1,6 +1,6 @@
 # Development and release
 
-0.9.0 is a public beta for Home Assistant OS. The stable repository URL is `https://github.com/gerritgutzeit/poop-os`. Keep this URL and the `poop_os` slug stable.
+0.10.1 targets Home Assistant OS. The stable repository URL is `https://github.com/gerritgutzeit/poop-os`. Keep this URL and the `poop_os` slug stable.
 
 ## Local checks
 

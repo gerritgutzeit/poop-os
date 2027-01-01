@@ -13,7 +13,15 @@ The shortcut writes an event with a stable ID to its queue before sending. A lat
 
 The device write key and pending coordinates are plain text files with a `POOP-OS-` prefix in Shortcuts. iCloud may sync them between devices. Protect the folder and imported shortcuts. Revoke a lost device in **System → Quick Log**. That prevents further uploads but cannot erase remote files. Up to 20 active devices or open codes are allowed per dog and grant. Device credentials only allow new entries.
 
+## Personalised files
+
+An [optional Mac signing helper](SIGNING.md) creates a private, preconfigured shortcut for a friend's dog. Import the file and run it once before its pairing deadline. Only generic templates belong in the repository.
+
 ## API overview
+
+Open `/api-docs` on your guest origin to browse the API, search by title, method or path, and copy examples in cURL, Python or Node.js. The separate friend read key only permits GET profiles, data and events for the managed dog, even when the guest can also view your first dog.
+
+Use `GET /api/v2/dogs/{dog}/events?limit=5&offset=0` to fetch the latest five visible entries. The limit defaults to 10 and accepts 1–100. Pass `next_offset` as the next offset until it is null. New entries can shift the order. Totals-only grants use `/data`.
 
 Send credentials in the `Authorization: Bearer <token>` header over HTTPS. Keep tokens out of URLs. The guest token follows the assigned permissions. A separate writer token only creates entries for the shared dog. Use [this synthetic event](example-event.json) as a starting point and generate a distinct ID for each new entry.
 

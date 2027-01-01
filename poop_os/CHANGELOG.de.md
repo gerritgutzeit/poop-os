@@ -1,3 +1,10 @@
+## 0.10.1
+
+- Einen Freund mit eigenem Hund, Gastzugang und separatem API-Leseschlüssel einladen. Das erste Profil lässt sich optional zum Lesen freigeben.
+- Personalisierte iPhone-Kurzbefehle optional auf einem Mac signieren. Die manuelle Kopplung bleibt verfügbar.
+- API-Beispiele unter System kopieren und die neuesten Einträge über GET /api/v2/dogs/{dog}/events seitenweise abfragen.
+- Vor dem Update sichern. Die zusätzliche Tabelle für Freundeszugänge lässt bestehende Profile, Rechte, Geräte und MQTT-Kennungen unverändert.
+
 ## 0.9.0
 
 - Erste öffentliche Beta für Home Assistant OS. Das Repository lässt sich über den Button oder den App Store eintragen. Bestehende Installationen vor einem Wechsel sichern und bis zur geprüften Übernahme behalten.

@@ -51,7 +51,15 @@ Nach Prüfung `signed.shortcut` unter `frontend/public/POOP-OS-Quick-Log.shortcu
 
 Für die englische Version beim Erzeugen zusätzlich `--language en` angeben. Separat signieren und unter `frontend/public/POOP-OS-Quick-Log-EN.shortcut` ablegen. In der Prüfsummendatei die Einträge `template_en` und `signed_en` aktualisieren.
 
+## Persönliche Datei
+
+Mit einem [eigenen Signier-Mac](SIGNING.md) kannst du unter **System → Freund einladen** oder **Verwalten** eine private Datei erzeugen. Der Einmalcode ist bereits eingesetzt. Die Datei nur dem vorgesehenen Gast geben. Der erste Start koppelt das Gerät für diesen Hund. Die Frist beträgt maximal 24 Stunden. Apple erhält die Datei samt Code zur Prüfung.
+
 ## Gast-API
+
+Öffne `/api-docs` auf der Gastadresse. Die Suche findet Endpunkte nach Pfad, Methode oder Titel. Alle Beispiele sind in cURL, Python und Node.js verfügbar. Schlüssel immer lokal einsetzen. Der separate Leseschlüssel eines Freundes erlaubt nur GET für Profile, Daten und Einträge seines eigenen Hundes. Das gilt auch bei einer zusätzlichen Lesefreigabe für den ersten Hund.
+
+`GET /api/v2/dogs/{dog}/events?limit=5&offset=0` liefert die fünf neuesten sichtbaren Einträge. `limit` akzeptiert 1 bis 100 und ist standardmäßig 10. Für die nächste Seite den Wert aus `next_offset` als `offset` übernehmen. Bei `null` ist die letzte Seite erreicht. Die Reihenfolge kann sich durch neue Einträge ändern. Für reine Summenfreigaben steht nur `/data` zur Verfügung.
 
 Alle Pfade beziehen sich auf den konfigurierten HTTPS-Ursprung. API-Anfragen verwenden Authorization mit dem Schema Bearer. Der Schlüssel für die Gastseite darf entsprechend der Freigabe lesen und eigene Daten verwalten. Der separate Shortcut-Schlüssel kann ausschließlich erstellen.
 

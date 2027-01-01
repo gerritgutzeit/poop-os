@@ -131,9 +131,14 @@ class Repository:
         start: str | None = None,
         end: str | None = None,
         limit: int = 10000,
+        offset: int = 0,
+        author: str | None = None,
     ) -> list[Event]:
         clauses: list[str] = ["dog=?"]
         params: list[object] = [self.dog]
+        if author is not None:
+            clauses.append("author=?")
+            params.append(author)
         if start is not None:
             clauses.append("occurred_at >= ?")
             params.append(start)
@@ -141,14 +146,14 @@ class Repository:
             clauses.append("occurred_at <= ?")
             params.append(end)
         where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
-        params.append(limit)
+        params.extend([limit, offset])
         with self.database.connect() as connection:
             rows = connection.execute(
                 f"""
                 SELECT * FROM poop_events
                 {where}
                 ORDER BY occurred_at DESC, created_at DESC, id DESC
-                LIMIT ?
+                LIMIT ? OFFSET ?
                 """,
                 params,
             ).fetchall()

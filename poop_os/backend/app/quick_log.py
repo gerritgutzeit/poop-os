@@ -129,6 +129,41 @@ def store_batch(root, token_hash, data):
     return PlainTextResponse("QL_OK")
 
 
+def issue_code(c, url, dog, grant_id, name, *, lifetime=PAIR_SECONDS):
+    """Create a dog-scoped code inside the caller’s write transaction."""
+    require(url)
+    key = uuid4().hex
+    code = "p1_" + secrets.token_urlsafe(32)
+    now = int(time.time())
+    expires = now + lifetime
+    if grant_id:
+        g = c.execute(
+            """SELECT expires FROM grants WHERE id=? AND revoked=0 AND expires>? AND
+            ((dog=? AND editor=1) OR EXISTS(SELECT 1 FROM guest_dogs x WHERE x.dog=? AND x.grant_id=grants.id))""",
+            (grant_id, now, dog, dog),
+        ).fetchone()
+        require(g)
+        expires = min(expires, g["expires"])
+    count = c.execute(
+        """SELECT COUNT(*) FROM quick_devices WHERE dog=? AND grant_id IS ?
+      AND revoked_at IS NULL AND (paired_at IS NOT NULL OR expires_at>?)""",
+        (dog, grant_id, now),
+    ).fetchone()[0]
+    if count >= 20:
+        raise AppError("limit", "Zuerst ein Gerät widerrufen.", 409)
+    c.execute(
+        """INSERT INTO quick_devices(id,dog,grant_id,name,created_at,expires_at,pairing_hash)
+                 VALUES(?,?,?,?,?,?,?)""",
+        (key, dog, grant_id, name, now, expires, digest(code)),
+    )
+    return {
+        "id": key,
+        "code": f"QL1 {url} {code}",
+        "expires_at": expires,
+        "now": now,
+    }
+
+
 def routes(app, root, guest, gate):
     db = root.repository.database
     url = origin(root.settings.public_url)
@@ -167,39 +202,9 @@ def routes(app, root, guest, gate):
 
     @app.post(path, status_code=201)
     def issue(dog: str, payload: Named, grant_id=scope):
-        require(url)
-        key = uuid4().hex
-        code = "p1_" + secrets.token_urlsafe(32)
-        now = int(time.time())
-        expires = now + PAIR_SECONDS
         with db.connect() as c, c:
             c.execute("BEGIN IMMEDIATE")
-            if grant_id:
-                g = c.execute(
-                    """SELECT expires FROM grants WHERE id=? AND revoked=0 AND expires>? AND
-                    ((dog=? AND editor=1) OR EXISTS(SELECT 1 FROM guest_dogs x WHERE x.dog=? AND x.grant_id=grants.id))""",
-                    (grant_id, now, dog, dog),
-                ).fetchone()
-                require(g)
-                expires = min(expires, g["expires"])
-            count = c.execute(
-                """SELECT COUNT(*) FROM quick_devices WHERE dog=? AND grant_id IS ?
-              AND revoked_at IS NULL AND (paired_at IS NOT NULL OR expires_at>?)""",
-                (dog, grant_id, now),
-            ).fetchone()[0]
-            if count >= 20:
-                raise AppError("limit", "Zuerst ein Gerät widerrufen.", 409)
-            c.execute(
-                """INSERT INTO quick_devices(id,dog,grant_id,name,created_at,expires_at,pairing_hash)
-                         VALUES(?,?,?,?,?,?,?)""",
-                (key, dog, grant_id, payload.name, now, expires, digest(code)),
-            )
-        return {
-            "id": key,
-            "code": f"QL1 {url} {code}",
-            "expires_at": expires,
-            "now": now,
-        }
+            return issue_code(c, url, dog, grant_id, payload.name)
 
     @app.delete(path + "/{key}", status_code=204)
     def revoke(dog: str, key: str, grant_id=scope):

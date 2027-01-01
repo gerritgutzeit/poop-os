@@ -6,7 +6,7 @@
 
 Wann war das letzte Geschäft? POOP/OS speichert ein eigenes Journal pro Hund auf deinem Home Assistant. Beim Spaziergang genügt nach der Einrichtung ein Tastendruck auf dem iPhone. Zu Hause kannst du Zeiten, Wochentage und Orte vergleichen.
 
-**[0.9.0 · Öffentliche Beta](https://github.com/gerritgutzeit/poop-os/releases/tag/v0.9.0)** · Home Assistant OS · Deutsch und Englisch
+**0.10.1 · Beta** · Home Assistant OS · Deutsch und Englisch
 
 Vor dem Test bestehende Installationen sichern. Die Repository-App hat einen eigenen Datenordner. Vor dem Wechsel die [Hinweise zur Übernahme](poop_os/DOCS.de.md#update-bestehender-installationen) lesen.
 
@@ -19,6 +19,10 @@ Vor dem Test bestehende Installationen sichern. Die Repository-App hat einen eig
 3. Die angezeigte ID unter **Konfiguration → manager_user_id** eintragen, Zeitzone prüfen, speichern und neu starten. Sprache und ersten Hund wählen.
 
 Für amd64 und aarch64. Zum Einstieg können alle externen Ports geschlossen bleiben.
+
+## Ein Freund ohne Home Assistant
+
+[Eigenes Hundeprofil einrichten](poop_os/DOCS.de.md#hund-für-einen-freund) und die Gastseite privat teilen. Die durchsuchbare API-Dokumentation liegt unter `/api-docs` auf deiner Gastadresse.
 
 ## Einladung eines Freundes annehmen
 

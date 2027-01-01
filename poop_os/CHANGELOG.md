@@ -1,3 +1,10 @@
+## 0.10.1
+
+- Invite a friend with a separate dog profile, guest access and an independent read-only API key. Sharing your first dog is optional and read-only.
+- Share personalised, single-use iPhone shortcuts through an optional signing Mac. Manual pairing remains available.
+- Copy dog-specific API examples from System and page through recent entries with GET /api/v2/dogs/{dog}/events.
+- Back up before updating. The new friend access table leaves existing profiles, permissions, devices and MQTT identities unchanged.
+
 ## 0.9.0
 
 - First public beta for Home Assistant OS. Add the repository from the installation badge or the app store. Keep the existing app and your backups until you have verified any migration.

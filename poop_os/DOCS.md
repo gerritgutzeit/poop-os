@@ -1,4 +1,4 @@
-# POOP/OS 0.9.0
+# POOP/OS 0.10.1
 
 [Deutsche Anleitung](DOCS.de.md) · [Project](https://github.com/gerritgutzeit/poop-os)
 
@@ -25,6 +25,16 @@ Open the guest domain from a phone. Without a token, `GET /api/v2/profiles` shou
 **System → Share** lets you grant totals, the guest's own entries or the full journal with exact times and locations. Keep editing off for a read-only share. Optionally allow guests to create their own dogs under **System**. They can edit and delete all entries for those dogs, including ones entered by the operator. The operator co-manages those profiles and has access to the database. Lowering a quota does not remove existing profiles.
 
 Share the guest token privately. Changes to a grant can invalidate device access. Renewal replaces old credentials, retaining existing profiles. Expiry or revocation blocks access. Copies, exports and downloaded locations may survive. The guest service and the local shortcut API each accept at most 600 API requests per minute per listener. The guest service limits write bodies to 4096 bytes except for Quick Log batches up to 64 KiB.
+
+## Host a friend's dog
+
+Choose **System → Invite a friend**. Enter a guest name, dog name and duration. You both manage this new dog and all its entries. Other dogs remain private. Optionally allow viewing the first dog's exact locations and times. Remove this extra permission at any time under **Manage**.
+
+Send the guest invitation privately and the separate API read key separately. The read key only covers the new dog. Replacing it leaves the guest session and devices intact. Renewing a guest replaces both keys for 90 days and requires pairing again. Revocation disables all its keys and devices and retains the journal.
+
+With an [optional signing Mac](shortcuts/SIGNING.md), send a personalised shortcut file. The recipient imports it and runs it once online before the displayed deadline. The next run logs an entry. Otherwise the guest can use **System → Quick Log** to pair manually.
+
+Open `/api-docs` at the guest origin for a searchable German and English API reference. Personal links include a dog ID in the fragment, never a secret. The examples use synthetic data. See [the guest API](shortcuts/README.md#api-overview).
 
 ## Another Home Assistant household
 

@@ -13,6 +13,8 @@ export type User = {
   has_manager: boolean
   timezone: string
   relay_ready: boolean
+  signer_ready: boolean
+  friend: boolean
   dog_limit: number
   manager: boolean
   editor: boolean

@@ -1,4 +1,4 @@
-# POOP/OS 0.9.0
+# POOP/OS 0.10.1
 
 ## Erste Einrichtung
 
@@ -42,6 +42,16 @@ Nach Einrichtung des HTTPS-Gastdienstes das eigene Hundeprofil auswählen oder a
 6. Unter **Eigene Hunde des Gastes** die Anzahl erlaubter Profile wählen. Für einen Gast, der Hanni sehen und einen eigenen Hund verwalten soll, **Alle Einträge mit Zeit und Ort**, kein Schreibrecht und **Bis zu 1 Hund** wählen. Nur den Gastschlüssel privat weitergeben. Der Gast meldet sich damit auf der Gastseite an und legt unter **System → Meine Hunde** ein Profil an. Über die Hundeauswahl oben wechselt er zwischen den Profilen.
 7. Unter **Erteilte Zugänge → Rechte** lassen sich bestehende Zugänge anpassen. Neue und bestehende Gäste erhalten standardmäßig kein Kontingent. Wird das Limit gesenkt, bleiben bereits angelegte Profile zugänglich. Beim Entzug des Schreibrechts für den geteilten Hund werden dessen Gastgeräte und gesonderter Schreibschlüssel gesperrt. Bei erneutem Schreibrecht Quick Log neu koppeln. Für einen neuen manuellen Schreibschlüssel den Zugang erneuern.
 8. Der Gast kann eigene Hunde umbenennen, Quick Log einrichten und alle Einträge dieser Hunde korrigieren oder löschen, auch die vom Betreiber angelegten. Der Betreiber verwaltet die Hunde mit und erhält bei aktivem MQTT deren lokale Sensoren. Die Verwaltung von Freigaben, Sync und Export bleibt beim Betreiber. Die gesamte Freigabe einschließlich aller Gastprofile gilt bis zum Ablauf oder Widerruf. Beim Erneuern bleiben die Profile erhalten, bisherige Schlüssel und Geräte werden gesperrt. Ein Widerruf löscht keine Profile oder Einträge beim Betreiber. Bereits kopierte Daten bleiben beim Empfänger.
+
+## Hund für einen Freund
+
+Unter **System → Freund einladen** gibst du den Namen des Gastes, den Hund und die Laufzeit ein. Das neue Profil ist unabhängig von deinen bisherigen Hunden. Ihr könnt es beide umbenennen und alle seine Einträge ändern oder löschen. Die zusätzliche Lesefreigabe deines ersten Hundes ist freiwillig und zeigt alle Zeitpunkte und genauen Standorte. Du kannst sie unter **Verwalten** jederzeit entfernen.
+
+Teile die Einladung mit Gastseite und Gastschlüssel privat. Gib den separaten API-Leseschlüssel getrennt weiter. Er erlaubt ausschließlich Abrufe für den neuen Hund. **Leseschlüssel ersetzen** lässt die Geräte verbunden. **Gastzugang erneuern** verlängert den Zugang auf 90 Tage und ersetzt beide Schlüssel. Der Gast muss seine Geräte neu koppeln. **Widerrufen** sperrt Schlüssel und Geräte, das Journal bleibt erhalten.
+
+Mit dem [optionalen Mac-Helfer](shortcuts/SIGNING.md) kannst du eine persönliche Datei signieren und privat teilen. Der Empfänger öffnet sie auf dem iPhone und startet sie innerhalb der angezeigten Frist einmal online. Erst der nächste Start erfasst einen Eintrag. Alternativ koppelt der Gast sein Gerät über **System → Quick Log**.
+
+Die deutsche und englische API-Referenz ist am Gastdienst unter `/api-docs` erreichbar. Der Link in der Freigabe setzt die Hunde-ID als Fragment ein. Er enthält keine Schlüssel. Die Seite arbeitet mit Beispieldaten. Lies [die Gast-API](shortcuts/README.de.md#gast-api) für Details.
 
 ## Poop Sync
 

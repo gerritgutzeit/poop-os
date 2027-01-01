@@ -287,6 +287,7 @@ def _mount_frontend(app: FastAPI, static_dir) -> None:
 
     index = static_dir / "index.html"
 
+    @app.get("/api-docs")
     @app.get("/")
     def frontend():
         return FileResponse(index)

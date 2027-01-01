@@ -20,7 +20,7 @@ from tests.conftest import FakeMqtt, FrozenClock, auth, event_body, make_setting
 
 def test_migration_and_quick_check(tmp_path):
     database = Database(tmp_path / "fresh.db")
-    assert database.migration_versions() == [1, 2, 3, 4, 5]
+    assert database.migration_versions() == [1, 2, 3, 4, 5, 6]
     assert database.quick_check() is True
 
 

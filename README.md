@@ -6,7 +6,7 @@
 
 When was your dog's last poop? Check the dashboard before heading out, log a location from your iPhone and see how your dog's routine changes throughout the week. Each dog has its own journal on your Home Assistant.
 
-**[0.9.0 · Public beta](https://github.com/gerritgutzeit/poop-os/releases/tag/v0.9.0)** · Home Assistant OS · English and German
+**0.10.1 · Beta** · Home Assistant OS · English and German
 
 Back up any existing installation before testing. Repository installs have a separate data directory. Read the [migration notes](poop_os/DOCS.md#backups-and-upgrades) before switching.
 
@@ -19,6 +19,10 @@ Back up any existing installation before testing. Repository installs have a sep
 3. Copy your user ID into **Configuration → manager_user_id**, check the time zone, save and restart. Choose English or German and enter the name of your first dog.
 
 Supported architectures are **amd64** and **aarch64**. You can start with all external ports disabled. MQTT, iPhone pairing, guest access and sync are optional.
+
+## Friends without Home Assistant
+
+[Host a friend's dog](poop_os/DOCS.md#host-a-friends-dog) and share the guest page privately. Browse API examples at `/api-docs` on the guest origin.
 
 ## Joining a friend's relay
 

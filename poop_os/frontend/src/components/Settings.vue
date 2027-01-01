@@ -5,11 +5,15 @@ import { api, type User } from "../api"
 import type { SetupInfo } from "../types"
 import SetupCard from "./SetupCard.vue"
 import GuestRights from "./GuestRights.vue"
+import Friends from "./Friends.vue"
+import GuestApi from "./GuestApi.vue"
 import QuickLog from "./QuickLog.vue"
 const quickLog = ref<InstanceType<typeof QuickLog>>()
 const props = defineProps<{ user: User; dog: string }>()
-const emit = defineEmits<{ reload: [id: string]; logout: [] }>()
+const emit = defineEmits<{ reload: [id: string]; logout: []; refreshFriends: [] }>()
 type Grant = {
+  friend: number
+  share_main: number
   dog_limit: number
   used: number
   id: string
@@ -18,6 +22,13 @@ type Grant = {
   editor: boolean
   access: string
   expires: number
+}
+const ordinary = computed(() => grants.value.filter((g) => !g.friend && g.dog === props.dog))
+const guestBase = window.location.origin
+function refreshFriends() {
+  emit("refreshFriends")
+  run(load)
+  quickLog.value?.refresh()
 }
 const profile = computed(() => props.user.dogs.find((d) => d.id === props.dog))
 const owned = computed(() => props.user.dogs.filter((d) => d.managed).length)
@@ -43,7 +54,7 @@ const days = ref(90),
   rename = ref(props.user.dogs.find((d) => d.id === props.dog)?.name),
   msg = ref("")
 const grants = ref<Grant[]>([]),
-  issued = ref<{ reader: string; writer: string; url: string }>(),
+  issued = ref<{ access?: string; editor?: boolean; reader: string; writer: string; url: string }>(),
   setup = ref<SetupInfo>(),
   busy = ref(false)
 async function run(fn: () => Promise<unknown>) {
@@ -84,7 +95,12 @@ function create() {
 function rotate(id: string) {
   if (confirm(t("Alle Geräte dieses Gastes sperren und seine Zugangsschlüssel für 90 Tage erneuern?")))
     run(async () => {
-      issued.value = await api("grants/" + id + "/renew", "POST")
+      const g = grants.value.find((g) => g.id === id)
+      const next = await api<{ reader: string; writer: string; url: string }>(
+        "grants/" + id + "/renew",
+        "POST",
+      )
+      issued.value = { ...next, access: g?.access, editor: !!g?.editor }
       await load()
       quickLog.value?.refresh()
     })
@@ -111,6 +127,7 @@ onMounted(() => {
 </script>
 <template>
   <p v-if="msg" role="alert" class="warn">{{ msg }}</p>
+  <Friends v-if="user.manager && user.public_url" :user="user" :grants="grants" @refresh="refreshFriends" />
   <QuickLog
     v-if="user.editor && (user.manager || user.guest)"
     ref="quickLog"
@@ -146,6 +163,13 @@ onMounted(() => {
       <small>{{ t("02 // Gastzugang") }}</small>
       <h2>{{ t("Freigeben") }}</h2>
       <template v-if="user.public_url">
+        <p>
+          {{
+            t(
+              "Diese Freigabe gilt für das ausgewählte Profil. Für einen neuen Hund verwende oben „Freund einladen“.",
+            )
+          }}
+        </p>
         <form @submit.prevent="create" v-if="!issued">
           <label
             >{{ t("Für wen?")
@@ -182,6 +206,12 @@ onMounted(() => {
           </p>
           <button class="action" @click="issued = undefined">{{ t("Schlüssel ausblenden") }}</button>
         </div>
+        <GuestApi
+          :base="user.public_url"
+          :dog="dog"
+          :name="profile?.name || dog"
+          :access="issued?.access ?? rights.access"
+        />
       </template>
       <p v-else>
         {{
@@ -193,8 +223,8 @@ onMounted(() => {
     </article>
     <article>
       <small>{{ t("03 // Erteilte Zugänge") }}</small>
-      <p v-if="!grants.some((g) => g.dog === dog)">{{ t("Für diesen Hund gibt es keine Zugänge.") }}</p>
-      <template v-for="g in grants.filter((g) => g.dog === dog)" :key="g.id">
+      <p v-if="!ordinary.length">{{ t("Für diesen Hund gibt es keine Zugänge.") }}</p>
+      <template v-for="g in ordinary" :key="g.id">
         <form v-if="editing && editing.id === g.id" @submit.prevent="saveRights">
           <strong>{{ g.label }} {{ t("· Rechte anpassen") }}</strong>
           <GuestRights v-model="editing" :dog-name="profile?.name || dog" />
@@ -264,9 +294,10 @@ onMounted(() => {
         <label>{{ t("Name des Hundes") }}<input v-model="rename" maxlength="48" required /></label>
         <button class="action" :disabled="busy">{{ t("Umbenennen") }}</button>
       </form>
+      <GuestApi :base="guestBase" :dog="dog" :name="profile?.name || dog" :access="user.access" />
       <button class="action" @click="emit('logout')">{{ t("Abmelden") }}</button>
     </article>
-    <article v-if="user.dog_limit || owned">
+    <article v-if="user.dog_limit || (owned && user.dogs.length > 1 && !user.friend)">
       <small>{{ t("Eigene Hunde //") }} {{ owned }}</small>
       <h2>{{ t("Meine Hunde") }}</h2>
       <p>

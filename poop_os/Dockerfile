@@ -6,7 +6,7 @@ ARG SOURCE_REVISION=main
 RUN npm ci --no-fund --no-audit && VITE_SOURCE_REVISION="$SOURCE_REVISION" npm run build
 
 FROM ghcr.io/home-assistant/base:3.24
-RUN apk add --no-cache python3 py3-pip
+RUN apk add --no-cache python3 py3-pip openssh-client-default
 COPY backend/requirements.txt /tmp/requirements.txt
 RUN pip3 install --no-cache-dir --break-system-packages --require-hashes -r /tmp/requirements.txt
 WORKDIR /opt/poop-os
