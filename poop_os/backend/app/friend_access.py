@@ -31,7 +31,7 @@ def is_friend(c, key):
 def active(c, key):
     grant = c.execute(
         """SELECT g.* FROM grants g JOIN friend_access f ON f.grant_id=g.id
-           WHERE g.id=? AND g.revoked=0 AND g.expires>?""",
+           WHERE g.id=? AND g.dog IN (SELECT id FROM active_dogs) AND g.revoked=0 AND g.expires>?""",
         (key, int(time.time())),
     ).fetchone()
     require(grant, 404)

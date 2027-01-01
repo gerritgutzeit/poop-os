@@ -1,3 +1,9 @@
+## 0.11.0
+
+- Manage local profiles and hosted guest dogs in Dogs. Review counts, rename a dog, export its journal, or pause and restore access.
+- Protect the primary profile and require deactivation and name confirmation before deleting another dog. Block deletion while a sync revocation or a linked guest profile still needs the dog.
+- Existing profiles start active. The new status table leaves current events, credentials, device pairings and MQTT identities unchanged. Back up before updating.
+
 ## 0.10.1
 
 - Invite a friend with a separate dog profile, guest access and an independent read-only API key. Sharing your first dog is optional and read-only.

@@ -1,3 +1,9 @@
+## 0.11.0
+
+- Unter Hunde lassen sich eigene und gehostete Hunde überblicken, umbenennen, exportieren, deaktivieren und reaktivieren.
+- Das Hauptprofil ist geschützt. Weitere Hunde können erst nach Deaktivierung und Namensbestätigung gelöscht werden. Abhängige Gastprofile und ausstehende Sync-Widerrufe verhindern die Löschung.
+- Alle bisherigen Profile bleiben aktiv. Die zusätzliche Statustabelle erhält Einträge, Schlüssel, Kopplungen und MQTT-IDs. Vor dem Update sichern.
+
 ## 0.10.1
 
 - Einen Freund mit eigenem Hund, Gastzugang und separatem API-Leseschlüssel einladen. Das erste Profil lässt sich optional zum Lesen freigeben.

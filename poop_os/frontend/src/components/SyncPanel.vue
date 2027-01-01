@@ -10,6 +10,7 @@ type Item = {
   id: string
   peer: string
   dog: string
+  name: string
   policy: Policy
   sent_at: number
   queued: boolean
@@ -221,7 +222,8 @@ onMounted(() => run())
     <p v-if="!state.outgoing.length">{{ t("Keine aktiven Freigaben") }}</p>
     <div v-for="item in state.outgoing" class="metric" :key="item.id">
       <div>
-        {{ dogs.find((d) => d.id === item.dog)?.name }} → {{ label(item.peer) }}
+        {{ item.name }} <small v-if="!dogs.some((d) => d.id === item.dog)">{{ t("Inaktiv") }}</small> →
+        {{ label(item.peer) }}
         <p>
           {{ describe(item.policy) }} · {{ item.queued ? t("Wartet auf Übertragung") : time(item.sent_at) }}
         </p>

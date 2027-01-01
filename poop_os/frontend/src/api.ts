@@ -15,6 +15,7 @@ export type User = {
   relay_ready: boolean
   signer_ready: boolean
   friend: boolean
+  dog_count: number
   dog_limit: number
   manager: boolean
   editor: boolean

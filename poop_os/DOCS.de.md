@@ -1,4 +1,4 @@
-# POOP/OS 0.10.1
+# POOP/OS 0.11.0
 
 ## Erste Einrichtung
 
@@ -19,6 +19,16 @@ Vor dem Update ein geschütztes App-Backup und die lokalen Quellen sichern. Eine
 Bei neuen Installationen veröffentlicht die App nach der Einrichtung die drei MQTT-Sensoren des ersten Hundes mit den vorgeschlagenen IDs `sensor.poop_os_main_last_poop`, `sensor.poop_os_main_count_today` und `sensor.poop_os_main_count_total`. Eine Namensänderung ändert diese Kennungen nicht.
 
 Die App nutzt die Zeitzone aus **timezone**. Zeitfenster 7 und 30 Tage schließen heute ein. Die vier hellen Kennzahlen und das Radar beziehen sich immer auf das ausgewählte Profil. Die Filter darunter wirken auf Diagramme, Karte und Journal. Ein Tag ohne Eintrag belegt keine Aktivität oder Inaktivität. Abstände werden zwischen aufeinanderfolgenden Treffern berechnet. Das stärkste Fenster umfasst drei volle Uhrzeitstunden einschließlich eines möglichen Tageswechsels. Das Radar zeigt Punkte um die Medianposition mit einem Radius, der mindestens 90 Prozent der Einträge abdeckt. Alle Orte sind auf der Karte sichtbar. Nach deiner Zustimmung für diese Sitzung liefert OpenFreeMap Kartendaten und kann dabei den sichtbaren Kartenausschnitt sowie die IP-Adresse sehen.
+
+## Hunde verwalten
+
+Als Verwalter öffnest du **Hunde** oder **System → Hunde verwalten**. Hier findest du deine eigenen Hunde und die Hunde deiner Gäste. Filtere nach Status, öffne ein Profil, ändere seinen Namen oder lade das Journal als JSON herunter. Der Export kann genaue Standorte enthalten. Hunde anderer Haushalte verwaltest du unter **Sync**.
+
+**Deaktivieren** blendet den Hund in der Auswahl aus. Gastzugriff auf dieses Profil, Quick Log und ausgehende Aktualisierungen pausieren. Das Journal bleibt erhalten. MQTT-Sensoren erscheinen als nicht verfügbar. Gäste können weitere eigene Hunde weiter nutzen. Unter **System** kannst du den gesamten Gastzugang widerrufen. Inaktive Gastprofile zählen weiter zum Limit des Gastes.
+
+**Reaktivieren** erhält die Profil- und Sensor-IDs. Gültige Zugänge, gekoppelte Geräte und laufende Freigaben werden wieder aktiv. Vorgemerkte Einträge können noch ankommen. Bereits versandte Kopien bleiben auch während der Pause bestehen.
+
+**Löschen** erscheint erst nach dem Deaktivieren. Erstelle vorher eine Sicherung oder exportiere das Journal. Widerrufe ausgehende Freigaben unter **Sync** und übertrage den Widerruf. Hängen weitere Hunde an einem Gastzugang dieses Profils, bleibt es geschützt. Gib den aktuellen Namen zur Bestätigung ein. Dabei werden das lokale Journal, zugehörige Zugänge, Gerätekopplungen und die MQTT-Sensoren dieses Hundes entfernt. Sicherungen und Kopien bei anderen bleiben erhalten. Das Hauptprofil lässt sich umbenennen, es bleibt immer aktiv.
 
 ## Quick Log auf dem iPhone
 

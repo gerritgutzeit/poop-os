@@ -782,3 +782,13 @@ dialog input {
 @media (max-width: 540px) {
   footer { flex-wrap: wrap; gap: 10px 16px; }
 }
+
+@media (max-width: 480px) {
+  nav:has(button:nth-child(7)) {
+    gap: 9px;
+  }
+  nav:has(button:nth-child(7)) button {
+    font-size: 9.5px;
+    letter-spacing: 0;
+  }
+}

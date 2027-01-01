@@ -224,7 +224,7 @@ class Sync:
             name = c.execute(
                 "SELECT name FROM dogs WHERE id=?", (row["dog"],)
             ).fetchone()[0]
-        s = scoped(self.root, row["dog"])
+        s = scoped(self.root, row["dog"], include_inactive=revoked)
         info = s.stats()
         counts = (
             {k: v for k, v in info.items() if k.startswith("count_")}
@@ -305,7 +305,7 @@ class Sync:
 
         with self.db.connect() as c:
             rows = c.execute(
-                "SELECT * FROM shares WHERE revoked=0 OR pending IS NOT NULL"
+                "SELECT * FROM shares WHERE (revoked=0 AND dog IN (SELECT id FROM active_dogs)) OR (revoked=1 AND pending IS NOT NULL)"
             ).fetchall()
             peers = {r[0] for r in c.execute("SELECT id FROM peers")}
             seen = {r[0]: r[1] for r in c.execute("SELECT id,etag FROM received")}
@@ -404,7 +404,7 @@ class Sync:
                 outgoing = [
                     {**dict(s), "policy": json.loads(s["policy"])}
                     for s in c.execute(
-                        "SELECT id,dog,peer,policy,sent_at,revoked,pending IS NOT NULL AS queued FROM shares WHERE revoked=0 OR pending IS NOT NULL"
+                        "SELECT s.id,s.dog,d.name,peer,policy,sent_at,revoked,pending IS NOT NULL AS queued FROM shares s JOIN dogs d ON d.id=s.dog WHERE revoked=0 OR pending IS NOT NULL"
                     )
                 ]
                 incoming = [

@@ -294,8 +294,12 @@ def publish_profiles(root, publish):
     installation = db.installation()
     publish_main = bool(installation["ready"] and not installation["legacy"])
     with db.connect() as c:
+        paused = {row[0] for row in c.execute("SELECT dog FROM inactive_dogs")}
         desired = {
-            d["id"]: (d["name"], scoped(root, d["id"]).mqtt_snapshot())
+            d["id"]: (
+                d["name"],
+                scoped(root, d["id"], include_inactive=True).mqtt_snapshot(),
+            )
             for d in c.execute(
                 "SELECT * FROM dogs WHERE id!='main' OR ?", (publish_main,)
             )
@@ -325,6 +329,8 @@ def publish_profiles(root, publish):
             "count_total": "Total",
             "last_poop": "Last entry",
         }
+    if paused:
+        publish("poop_os/paused/availability", "offline")
     for key in known | desired.keys():
         uid = "poop_os_" + key
         topic = f"homeassistant/device/{uid}/config"
@@ -350,6 +356,8 @@ def publish_profiles(root, publish):
             "pl_not_avail": "offline",
             "cmps": {},
         }
+        if key in paused:
+            payload["avty_t"] = "poop_os/paused/availability"
         for k, v in values.items():
             state = f"poop_os/{key}/{k}"
             part = {
@@ -363,7 +371,8 @@ def publish_profiles(root, publish):
             if k == "last_poop":
                 part["dev_cla"] = "timestamp"
             payload["cmps"][k] = part
-            publish(state, str(v))
+            if key not in paused:
+                publish(state, str(v))
         publish(topic, json.dumps(payload))
     with db.connect() as c, c:
         c.execute("DELETE FROM published")

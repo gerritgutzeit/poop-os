@@ -1,4 +1,4 @@
-# POOP/OS 0.10.1
+# POOP/OS 0.11.0
 
 [Deutsche Anleitung](DOCS.de.md) · [Project](https://github.com/gerritgutzeit/poop-os)
 
@@ -15,6 +15,16 @@ The four totals and the radar describe the selected dog. Filters narrow charts, 
 The radar uses the median position and a radius covering at least 90 percent of entries. Open the map for all positions. When you allow maps, your browser requests tiles from OpenFreeMap, which can observe your IP address and the area being viewed. Markers are drawn in your browser. Reload to clear the choice. Location entry using the device requires browser permission.
 
 When MQTT is available, the suggested first sensor IDs are `sensor.poop_os_main_last_poop`, `sensor.poop_os_main_count_today` and `sensor.poop_os_main_count_total`. More profiles get their own devices. Renaming a dog keeps its IDs. For received profiles, sensors are opt-in. Their totals reflect the sender's time zone. Review dashboard, MQTT and history access independently.
+
+## Manage dogs
+
+As the Home Assistant manager, open **Dogs** or **System → Manage dogs**. The list includes household profiles and dogs hosted for guests. Filter by status, open a profile, rename it or download its journal as JSON. Files may contain exact locations. Dogs received from other households are managed in **Sync**.
+
+**Deactivate** hides a dog from the selector and pauses guest access to that dog, Quick Log and outgoing updates. Its journal stays on this installation. MQTT sensors become unavailable. Other dogs on a guest pass remain independent. You can still revoke the entire pass in **System**. Inactive guest dogs still count towards their owner's limit.
+
+**Reactivate** restores the same profile and MQTT IDs. Unexpired credentials and paired devices can work again. Queued entries and ongoing shares may resume. Copies already shared are not withdrawn by pausing.
+
+**Delete** appears only after deactivation. Back up or export first. Revoke outgoing shares in **Sync** and send the revocations before deleting. If other dogs depend on a pass issued for this dog, deletion is blocked to protect their access. Type the current name to confirm. This removes the local journal, linked credentials, device pairings and MQTT discovery for that profile. Backups and copies elsewhere are unaffected. The primary profile can be renamed but cannot be deactivated or deleted.
 
 ## iPhone and guest access
 

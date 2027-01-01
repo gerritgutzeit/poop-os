@@ -4,7 +4,7 @@ import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
-from .errors import DatabaseCorruptError
+from .errors import AppError, DatabaseCorruptError
 from .timeutil import to_utc_iso, utc_now
 
 
@@ -63,7 +63,9 @@ class Database:
                     "BEGIN IMMEDIATE;\n" + sql_path.read_text(encoding="utf-8")
                 )
                 if version == 5 and fresh:
-                    connection.execute("UPDATE installation SET legacy=0, ready=0, language='en'")
+                    connection.execute(
+                        "UPDATE installation SET legacy=0, ready=0, language='en'"
+                    )
                     connection.execute("UPDATE dogs SET name='Dog' WHERE id='main'")
                 connection.execute(
                     "INSERT INTO schema_migrations(version, applied_at) VALUES (?, ?)",
@@ -88,3 +90,8 @@ class Database:
                 "SELECT version FROM schema_migrations ORDER BY version"
             ).fetchall()
         return [row[0] for row in rows]
+
+
+def require_active(c, dog):
+    if not c.execute("SELECT 1 FROM active_dogs WHERE id=?", (dog,)).fetchone():
+        raise AppError("inactive", "Profil inaktiv oder nicht gefunden.", 404)

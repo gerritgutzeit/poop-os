@@ -3,7 +3,7 @@ from __future__ import annotations
 import sqlite3
 from dataclasses import dataclass
 
-from .db import Database
+from .db import Database, require_active
 
 
 @dataclass(frozen=True)
@@ -71,6 +71,7 @@ class Repository:
     def insert_or_existing(self, event: Event) -> tuple[str, Event]:
         with self.database.connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            require_active(connection, self.dog)
             try:
                 row = connection.execute(
                     "SELECT * FROM poop_events WHERE dog = ? AND id = ?",
@@ -181,6 +182,7 @@ class Repository:
     ) -> Event | None:
         with self.database.connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            require_active(connection, self.dog)
             cursor = connection.execute(
                 """
                 UPDATE poop_events
@@ -217,6 +219,7 @@ class Repository:
     def delete(self, event_id: str) -> bool:
         with self.database.connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            require_active(connection, self.dog)
             cursor = connection.execute(
                 "DELETE FROM poop_events WHERE dog=? AND id=? AND (? IS NULL OR author=?)",
                 (self.dog, event_id, self.author, self.author),

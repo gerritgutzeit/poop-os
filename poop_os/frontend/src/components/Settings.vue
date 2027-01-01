@@ -10,9 +10,10 @@ import GuestApi from "./GuestApi.vue"
 import QuickLog from "./QuickLog.vue"
 const quickLog = ref<InstanceType<typeof QuickLog>>()
 const props = defineProps<{ user: User; dog: string }>()
-const emit = defineEmits<{ reload: [id: string]; logout: []; refreshFriends: [] }>()
+const emit = defineEmits<{ reload: [id: string]; logout: []; refreshFriends: []; manage: [] }>()
 type Grant = {
   friend: number
+  paused: string | null
   share_main: number
   dog_limit: number
   used: number
@@ -31,7 +32,7 @@ function refreshFriends() {
   quickLog.value?.refresh()
 }
 const profile = computed(() => props.user.dogs.find((d) => d.id === props.dog))
-const owned = computed(() => props.user.dogs.filter((d) => d.managed).length)
+const owned = computed(() => props.user.dog_count)
 const rights = ref({ access: "stats", editor: false, dog_limit: 0 })
 const editing = ref<Grant>()
 function changeRights(g: Grant) {
@@ -127,7 +128,12 @@ onMounted(() => {
 </script>
 <template>
   <p v-if="msg" role="alert" class="warn">{{ msg }}</p>
-  <Friends v-if="user.manager && user.public_url" :user="user" :grants="grants" @refresh="refreshFriends" />
+  <Friends
+    v-if="user.manager && user.public_url"
+    :user="user"
+    :grants="grants.filter((g) => !g.paused)"
+    @refresh="refreshFriends"
+  />
   <QuickLog
     v-if="user.editor && (user.manager || user.guest)"
     ref="quickLog"
@@ -136,7 +142,11 @@ onMounted(() => {
   />
   <section v-if="user.manager" class="grid2 settings">
     <article>
-      <small>{{ t("01 // Hundeprofile") }}</small>
+      <div class="line">
+        <small>{{ t("01 // Hundeprofile") }}</small><button class="link" @click="emit('manage')">
+          {{ t("Hunde verwalten ↗") }}
+        </button>
+      </div>
       <h2>{{ t("Meine Hunde") }}</h2>
       <form @submit.prevent="update(false)">
         <label>{{ t("Aktives Profil") }}<input v-model="rename" maxlength="48" required /></label
@@ -223,6 +233,14 @@ onMounted(() => {
     </article>
     <article>
       <small>{{ t("03 // Erteilte Zugänge") }}</small>
+      <details v-if="grants.some((g) => g.paused)">
+        <summary>{{ t("Zugänge inaktiver Profile") }}</summary>
+        <p>{{ t("Eigene Hunde des Gastes bleiben erreichbar. Ein Widerruf sperrt den gesamten Zugang.") }}</p>
+        <div v-for="g in grants.filter((g) => g.paused)" :key="g.id" class="metric">
+          <span>{{ g.paused }} · {{ g.label }}</span>
+          <button class="link" @click="revoke(g.id)">{{ t("Widerrufen") }}</button>
+        </div>
+      </details>
       <p v-if="!ordinary.length">{{ t("Für diesen Hund gibt es keine Zugänge.") }}</p>
       <template v-for="g in ordinary" :key="g.id">
         <form v-if="editing && editing.id === g.id" @submit.prevent="saveRights">

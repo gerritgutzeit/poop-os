@@ -12,6 +12,7 @@ from fastapi import Depends, Request, Response
 from fastapi.responses import PlainTextResponse
 from starlette.concurrency import run_in_threadpool
 
+from .db import require_active
 from .errors import AppError
 from .profiles import Named, digest, manager, origin, require, scoped
 from .schemas import CreateEvent
@@ -47,7 +48,7 @@ def active(c, column, value, now):
     row = c.execute(
         f"""SELECT q.* FROM quick_devices q
       LEFT JOIN grants g ON q.grant_id=g.id
-      WHERE q.{column}=? AND q.revoked_at IS NULL
+      WHERE q.{column}=? AND q.revoked_at IS NULL AND q.dog IN (SELECT id FROM active_dogs)
       AND (q.grant_id IS NULL OR (g.revoked=0 AND g.expires>? AND
         ((g.dog=q.dog AND g.editor=1) OR EXISTS(SELECT 1 FROM guest_dogs x WHERE x.dog=q.dog AND x.grant_id=g.id))))""",
         (value, now),
@@ -132,6 +133,7 @@ def store_batch(root, token_hash, data):
 def issue_code(c, url, dog, grant_id, name, *, lifetime=PAIR_SECONDS):
     """Create a dog-scoped code inside the caller’s write transaction."""
     require(url)
+    require_active(c, dog)
     key = uuid4().hex
     code = "p1_" + secrets.token_urlsafe(32)
     now = int(time.time())

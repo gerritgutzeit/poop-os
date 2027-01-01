@@ -2,7 +2,7 @@
 import { mapsEnabled } from "./maps"
 import { t, language, locale, useDefault, setLanguage, type Language } from "./i18n"
 import { computed, ref, onMounted, onUnmounted, watch, defineAsyncComponent, nextTick } from "vue"
-import { api, ApiError, login, type User } from "./api"
+import { api, ApiError, login, type Profile, type User } from "./api"
 import { analysis, duration, pad, week as deWeek } from "./geo/analytics"
 import { shiftDay, dayKey, zonedParts, formatAbsolute, formatRelative } from "./geo/time"
 import { clusterEvents, type GeoPoint, type GeoCluster } from "./geo/cluster"
@@ -14,6 +14,7 @@ import Onboarding from "./components/Onboarding.vue"
 import Settings from "./components/Settings.vue"
 import SyncPanel from "./components/SyncPanel.vue"
 import mark from "./mark.svg"
+const DogManager = defineAsyncComponent(() => import("./components/DogManager.vue"))
 const AddSheet = defineAsyncComponent(() => import("./components/AddSheet.vue"))
 const revision = import.meta.env.VITE_SOURCE_REVISION || "main"
 const sourceURL = "https://github.com/gerritgutzeit/poop-os/tree/" + revision
@@ -56,7 +57,7 @@ const full = computed(() => user.value?.access !== "stats")
 const nav = computed(() => [
   "Übersicht",
   ...(full.value ? ["Statistik", "Karte", "Journal"] : []),
-  ...(user.value?.manager ? ["Sync"] : []),
+  ...(user.value?.manager ? ["Hunde", "Sync"] : []),
   "System",
 ])
 const today = computed(() => dayKey(now.value, zone.value))
@@ -151,13 +152,22 @@ async function init(id = "") {
     locked.value = false
     if (me.onboarding) return
     if (!me.guest) useDefault(me.language)
-    await choose(id || me.dogs[0].id)
+    await choose(me.dogs.find((d) => d.id === id)?.id ?? me.dogs[0].id)
   } catch (e) {
     if (e instanceof ApiError && e.status === 401) {
       if (locked.value) error.value = e.message
       logout()
     } else error.value = String(e)
   }
+}
+function updateDogs(profiles: Profile[]) {
+  if (!user.value?.manager) return
+  user.value.dogs = profiles
+  if (!profiles.some((d) => d.id === dog.value)) void choose("main")
+}
+function showDog(id: string) {
+  go("Übersicht")
+  void choose(id)
 }
 async function refreshManagerProfiles() {
   const account = user.value
@@ -211,6 +221,26 @@ async function refresh() {
     error.value = ""
   } catch (e) {
     if (n !== seq) return
+    if (e instanceof ApiError && e.status === 404 && dog.value !== "main") {
+      const previous = dog.value
+      close()
+      stats.value = undefined
+      events.value = []
+      dog.value = ""
+      try {
+        const me = await api<User>("profiles")
+        if (n !== seq) return
+        user.value = me
+        const next = me.dogs.find((d) => d.id !== previous)
+        if (next) return choose(next.id)
+        if (me.guest) logout()
+      } catch (failure) {
+        if (n !== seq) return
+        if (user.value?.guest) logout()
+        error.value = String(failure)
+        return
+      }
+    }
     if (e instanceof ApiError && [401, 403].includes(e.status) && user.value?.guest) logout()
     error.value = String(e)
   }
@@ -371,7 +401,7 @@ watch(page, () => (limit.value = 30))
           </div>
         </section>
       </template>
-      <template v-else>
+      <template v-else-if="page !== 'Hunde'">
         <div class="pageTitle">
           <div>
             <small>{{ pad(nav.indexOf(page) + 1) }} // {{ name }}</small>
@@ -596,7 +626,16 @@ watch(page, () => (limit.value = 30))
           </section>
         </template>
       </template>
+      <DogManager
+        v-if="page === 'Hunde' && user.manager"
+        :selected="dog"
+        :zone="zone"
+        :now="now"
+        @changed="updateDogs"
+        @open="showDog"
+      />
       <Settings
+        @manage="go('Hunde')"
         :key="dog"
         v-if="page === 'System'"
         :user="user"
@@ -608,7 +647,7 @@ watch(page, () => (limit.value = 30))
       <SyncPanel v-if="page === 'Sync' && user.manager" :dog="dog" :key="dog" :dogs="user.dogs" />
     </main>
     <footer>
-      <small>POOP<i>/</i>OS &nbsp; // &nbsp; v0.10.1</small
+      <small>POOP<i>/</i>OS &nbsp; // &nbsp; v0.11.0</small
       ><a class="source" :href="sourceURL" target="_blank" rel="noopener noreferrer"
         ><small>{{ t("Quellcode") }} ↗</small></a
       ><a class="source" href="./third-party.txt" target="_blank" rel="noopener noreferrer"

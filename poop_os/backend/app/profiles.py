@@ -13,6 +13,7 @@ from fastapi import Depends, Query, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from .db import require_active
 from .errors import AppError
 from .repository import Repository
 from .schemas import CreateEvent, PatchEvent
@@ -84,15 +85,18 @@ def digest(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def scoped(root, dog, author=None):
+def scoped(root, dog, author=None, *, include_inactive=False):
     db = root.repository.database
     with db.connect() as c:
-        require(c.execute("SELECT id FROM dogs WHERE id=?", (dog,)).fetchone(), 404)
+        if include_inactive:
+            require(c.execute("SELECT id FROM dogs WHERE id=?", (dog,)).fetchone(), 404)
+        else:
+            require_active(c, dog)
     return Service(root.settings, Repository(db, dog, author), root.mqtt, root.clock)
 
 
 def routes(app, root, guest=False):
-    from . import friend_access, signer
+    from . import dog_admin, friend_access, signer
 
     settings = root.settings
     db = root.repository.database
@@ -104,10 +108,13 @@ def routes(app, root, guest=False):
         require(kind.lower() == "bearer" and token and origin(settings.public_url), 401)
         with db.connect() as c:
             grant = c.execute(
-                """SELECT g.*,g.writer=:hash AS posting, f.grant_id IS NOT NULL AS friend,
+                """SELECT g.*, (SELECT count(*) FROM guest_dogs WHERE grant_id=g.id) AS dog_count,
+                          g.writer=:hash AS posting, f.grant_id IS NOT NULL AS friend,
                           f.share_main, f.api_hash=:hash AS api_only
                    FROM grants g LEFT JOIN friend_access f ON f.grant_id=g.id
                    WHERE (g.writer=:hash OR g.reader=:hash OR f.api_hash=:hash)
+                     AND (g.dog IN (SELECT id FROM active_dogs) OR EXISTS (
+                          SELECT 1 FROM guest_dogs x JOIN active_dogs a ON x.dog=a.id WHERE x.grant_id=g.id))
                      AND g.revoked=0 AND g.expires>:now""",
                 {"hash": digest(token), "now": int(time.time())},
             ).fetchone()
@@ -170,24 +177,28 @@ def routes(app, root, guest=False):
             dogs = [
                 dict(d)
                 for d in c.execute(
-                    "SELECT * FROM dogs WHERE ? OR id=? ORDER BY rowid",
+                    "SELECT * FROM dogs WHERE (? OR id=?) AND id IN (SELECT id FROM active_dogs) ORDER BY rowid",
                     (owner, g["dog"] if g else "main"),
                 )
             ]
             if g:
-                dogs[0].update(
-                    editor=bool(g["editor"]), access=g["access"], managed=g["managed"]
-                )
+                if dogs:
+                    dogs[0].update(
+                        editor=bool(g["editor"]),
+                        access=g["access"],
+                        managed=g["managed"],
+                    )
                 if g["share_main"] and not g["api_only"]:
                     main = c.execute(
                         "SELECT id,name FROM dogs WHERE id='main'"
                     ).fetchone()
                     dogs.append(dict(main, managed=False, editor=False, access="all"))
                 for row in c.execute(
-                    "SELECT d.* FROM dogs d JOIN guest_dogs x ON x.dog=d.id WHERE x.grant_id=? ORDER BY d.rowid",
+                    "SELECT d.* FROM dogs d JOIN guest_dogs x ON x.dog=d.id WHERE x.grant_id=? AND d.id IN (SELECT id FROM active_dogs) ORDER BY d.rowid",
                     (g["id"],),
                 ):
                     dogs.append(dict(row, managed=True, editor=True, access="all"))
+                require(dogs, 401)
         return dict(
             onboarding=not guest and not installation["ready"],
             language=installation["language"],
@@ -196,6 +207,7 @@ def routes(app, root, guest=False):
             relay_ready=owner and request.app.state.sync.mode in ("host", "client"),
             dogs=dogs if guest or owner else [],
             dog_limit=g["dog_limit"] if g else 0,
+            dog_count=g["dog_count"] if g else 0,
             manager=owner,
             friend=bool(g and g["friend"]),
             signer_ready=owner and signer.configured(settings),
@@ -304,6 +316,8 @@ def routes(app, root, guest=False):
         def rename_guest_dog(dog: str, payload: Named, g=Depends(gate)):
             require(g.get("managed"))
             with db.connect() as c, c:
+                c.execute("BEGIN IMMEDIATE")
+                require_active(c, dog)
                 require(
                     c.execute(
                         "UPDATE dogs SET name=? WHERE id=? AND (id IN (SELECT dog FROM guest_dogs WHERE grant_id=?) OR id IN (SELECT dog FROM grants JOIN friend_access ON grant_id=id WHERE grant_id=? AND revoked=0))",
@@ -317,6 +331,7 @@ def routes(app, root, guest=False):
         return
 
     friend_access.routes(app, root, admin)
+    dog_admin.routes(app, root, admin)
 
     @app.post("/api/v2/onboarding", dependencies=[Depends(admin)], status_code=204)
     def onboard(payload: FirstProfile):
@@ -335,7 +350,7 @@ def routes(app, root, guest=False):
 
     @app.get("/api/v2/dogs/{dog}/export.{fmt}", dependencies=[Depends(admin)])
     def export(dog: str, fmt: Literal["csv", "json"]):
-        s = scoped(root, dog)
+        s = scoped(root, dog, include_inactive=True)
         headers = {
             "Content-Disposition": f'attachment; filename="poop-map-{dog}.{fmt}"'
         }
@@ -371,6 +386,7 @@ def routes(app, root, guest=False):
                 for g in c.execute(
                     """SELECT g.id,g.dog,g.label,g.access,g.editor,g.expires,g.dog_limit,
                          f.grant_id IS NOT NULL AS friend, f.share_main,
+                         (SELECT name FROM dogs WHERE id=g.dog AND id IN (SELECT dog FROM inactive_dogs)) AS paused,
                          (SELECT count(*) FROM guest_dogs WHERE grant_id=g.id) AS used
                        FROM grants g LEFT JOIN friend_access f ON f.grant_id=g.id
                        WHERE g.revoked=0 ORDER BY g.rowid DESC"""
@@ -386,6 +402,8 @@ def routes(app, root, guest=False):
         editor = payload.editor and payload.access != "stats"
         writer = secrets.token_urlsafe(32) if editor else None
         with db.connect() as c, c:
+            c.execute("BEGIN IMMEDIATE")
+            require_active(c, dog)
             c.execute(
                 """INSERT INTO grants(id,dog,label,access,editor,reader,writer,expires,dog_limit)
                 VALUES(?,?,?,?,?,?,?,?,?)""",
@@ -437,6 +455,7 @@ def routes(app, root, guest=False):
                 "SELECT * FROM grants WHERE id=? AND revoked=0", (key,)
             ).fetchone()
             require(grant, 404)
+            require_active(c, grant["dog"])
             quick_log.disable_grant_devices(c, key)
             if friend_access.is_friend(c, key):
                 return friend_access.renew(c, grant, reader)
