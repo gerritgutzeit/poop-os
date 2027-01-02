@@ -1,4 +1,4 @@
-# POOP/OS 0.11.2
+# POOP/OS 0.12.0
 
 ## Erste Einrichtung
 
@@ -61,7 +61,7 @@ Teile die Einladung mit Gastseite und Gastschlüssel privat. Gib den separaten A
 
 Mit dem [optionalen Mac-Helfer](shortcuts/SIGNING.md) kannst du eine persönliche Datei signieren und privat teilen. Der Empfänger öffnet sie auf dem iPhone und startet sie innerhalb der angezeigten Frist einmal online. Erst der nächste Start erfasst einen Eintrag. Alternativ koppelt der Gast sein Gerät über **System → Quick Log**.
 
-Die deutsche und englische API-Referenz ist am Gastdienst unter `/api-docs` erreichbar. Der Link in der Freigabe setzt die Hunde-ID als Fragment ein. Er enthält keine Schlüssel. Die Seite arbeitet mit Beispieldaten. Lies [die Gast-API](shortcuts/README.de.md#gast-api) für Details.
+Die deutsche und englische API-Referenz ist am Gastdienst unter `/api-docs` erreichbar. Der Link in der Freigabe setzt die Hunde-ID als Fragment ein. Er enthält keine Schlüssel. Die Seite arbeitet mit Beispieldaten. Dashboards können über `GET /api/v2/dogs/{dog}/stats` Summen und Tageswerte abfragen, ohne das Journal zu laden. Lies [die Gast-API](shortcuts/README.de.md#gast-api) für Details.
 
 ## Poop Sync
 

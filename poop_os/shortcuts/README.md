@@ -19,9 +19,9 @@ An [optional Mac signing helper](SIGNING.md) creates a private, preconfigured sh
 
 ## API overview
 
-Open `/api-docs` on your guest origin to browse the API, search by title, method or path, and copy examples in cURL, Python or Node.js. The separate friend read key only permits GET profiles, data and events for the managed dog, even when the guest can also view your first dog.
+Open `/api-docs` on your guest origin to browse the API, search by title, method or path, and copy examples in cURL, Python or Node.js. The separate friend read key only permits GET profiles, data, stats and events for the managed dog, even when the guest can also view your first dog.
 
-Use `GET /api/v2/dogs/{dog}/events?limit=5&offset=0` to fetch the latest five visible entries. The limit defaults to 10 and accepts 1–100. Pass `next_offset` as the next offset until it is null. New entries can shift the order. Totals-only grants use `/data`.
+Use `GET /api/v2/dogs/{dog}/events?limit=5&offset=0` to fetch the latest five visible entries. The limit defaults to 10 and accepts 1–100. Pass `next_offset` as the next offset until it is null. New entries can shift the order. Totals-only grants use `/stats` or `/data`.
 
 Send credentials in the `Authorization: Bearer <token>` header over HTTPS. Keep tokens out of URLs. The guest token follows the assigned permissions. A separate writer token only creates entries for the shared dog. Use [this synthetic event](example-event.json) as a starting point and generate a distinct ID for each new entry.
 
@@ -31,6 +31,7 @@ Send credentials in the `Authorization: Bearer <token>` header over HTTPS. Keep 
 | POST /api/v2/dogs | Create a dog within the quota with a JSON `name` |
 | PATCH /api/v2/dogs/{dog} | Rename your own dog |
 | GET /api/v2/dogs/{dog}/data | Read allowed totals and events |
+| GET /api/v2/dogs/{dog}/stats?days=30 | Read totals and a count per day for 1 to 90 days, without the journal |
 | POST /api/v2/dogs/{dog}/events | Create an event. 201 created, 200 repeated, 409 conflicting ID |
 | PATCH /api/v2/dogs/{dog}/events/{id} | Change both coordinates together or the timestamp, optionally accuracy |
 | DELETE /api/v2/dogs/{dog}/events/{id} | Remove an entry you control |

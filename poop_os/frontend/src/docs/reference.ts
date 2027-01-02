@@ -127,8 +127,8 @@ export function reference(lang: Language, dog: string): Topic[] {
           l("Lesen", "Read"),
           "r1_…",
           l(
-            "Nur GET für Profile, Daten und Einträge des eigenen Hundes. Keine Geräte, zusätzlichen Hunde oder Änderungen.",
-            "Only GET profiles, data and events for the managed dog. No devices, extra dogs or changes.",
+            "Nur GET für Profile, Daten, Statistik und Einträge des eigenen Hundes. Keine Geräte, zusätzlichen Hunde oder Änderungen.",
+            "Only GET profiles, data, stats and events for the managed dog. No devices, extra dogs or changes.",
           ),
         ],
         [
@@ -300,8 +300,8 @@ export function reference(lang: Language, dog: string): Topic[] {
       path: p + "/events",
       access: read,
       description: l(
-        "Liest einzelne Einträge mit Zeit und Ort, neueste zuerst. Für reine Summenfreigaben nutze /data.",
-        "Fetch individual logs with a time and location, newest first. For totals-only grants use /data.",
+        "Liest einzelne Einträge mit Zeit und Ort, neueste zuerst. Für reine Summenfreigaben nutze /stats.",
+        "Fetch individual logs with a time and location, newest first. For totals-only grants use /stats.",
       ),
       fields: [
         [
@@ -381,6 +381,69 @@ export function reference(lang: Language, dog: string): Topic[] {
         },
         rights: { editor: true, access: "all", dog_limit: 0 },
         events: [{ ...row, editable: true }],
+      },
+    },
+    {
+      id: "stats",
+      group: log,
+      title: l("Tagesstatistik", "Daily stats"),
+      method: "GET",
+      path: p + "/stats",
+      access: read,
+      description: l(
+        "Liefert Summen und die Anzahl je Kalendertag, ohne das Journal zu übertragen. Geeignet für Dashboards und regelmäßige Abfragen.",
+        "Return totals and a count per calendar day without transferring the journal. Suited to dashboards and regular polling.",
+      ),
+      fields: [
+        [
+          "days",
+          "integer",
+          l("1 bis 90 Tage einschließlich heute. Ohne Angabe 30.", "1 to 90 days including today. Defaults to 30."),
+        ],
+        [
+          "stats",
+          "object",
+          l(
+            "Dieselben Summen wie in /data. Mit access own zählen nur eigene Einträge.",
+            "The same totals as /data. With access own, only your own entries count.",
+          ),
+        ],
+        [
+          "stats.last_poop",
+          "object?",
+          l(
+            "Letzter Eintrag oder null, auch bei reiner Summenfreigabe.",
+            "Latest entry or null when empty or limited to totals.",
+          ),
+        ],
+        [
+          "days[].date",
+          "YYYY-MM-DD",
+          l(
+            "Kalendertag in der angegebenen Zeitzone. Ältester zuerst, heute zuletzt.",
+            "Calendar day in the specified time zone. Oldest first, today last.",
+          ),
+        ],
+        [
+          "days[].count",
+          "integer",
+          l("Anzahl der Einträge. Tage ohne Eintrag stehen mit 0.", "Number of entries. Days without any are 0."),
+        ],
+      ],
+      response: {
+        stats: {
+          count_today: 1,
+          count_7d: 1,
+          count_30d: 1,
+          count_total: 1,
+          timezone: "Europe/Berlin",
+          server_time: "2026-11-17T12:00:00Z",
+          last_poop: row,
+        },
+        days: [
+          { date: "2026-11-16", count: 0 },
+          { date: "2026-11-17", count: 1 },
+        ],
       },
     },
     {

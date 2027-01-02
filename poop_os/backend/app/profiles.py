@@ -133,6 +133,7 @@ def routes(app, root, guest=False):
                     "/api/v2/profiles",
                     f"/api/v2/dogs/{grant['dog']}/events",
                     f"/api/v2/dogs/{grant['dog']}/data",
+                    f"/api/v2/dogs/{grant['dog']}/stats",
                 }
             )
             grant["editor"] = False
@@ -253,6 +254,19 @@ def routes(app, root, guest=False):
                 for e in reversed(events)
             ],
         )
+
+    @app.get("/api/v2/dogs/{dog}/stats")
+    def daily(
+        s=Depends(dog_service),
+        g=Depends(gate),
+        days: int = Query(30, ge=1, le=90),
+    ):
+        result = s.daily(days, g["id"] if g and g["access"] == "own" else None)
+        if g:
+            result["stats"].pop("revision", None)
+            if g["access"] == "stats":
+                result["stats"]["last_poop"] = None
+        return result
 
     @app.get("/api/v2/dogs/{dog}/events")
     def recent(

@@ -1,4 +1,4 @@
-# POOP/OS 0.11.2
+# POOP/OS 0.12.0
 
 [Deutsche Anleitung](DOCS.de.md) · [Project](https://github.com/gerritgutzeit/poop-os)
 
@@ -44,7 +44,7 @@ Send the guest invitation privately and the separate API read key separately. Th
 
 With an [optional signing Mac](shortcuts/SIGNING.md), send a personalised shortcut file. The recipient imports it and runs it once online before the displayed deadline. The next run logs an entry. Otherwise the guest can use **System → Quick Log** to pair manually.
 
-Open `/api-docs` at the guest origin for a searchable German and English API reference. Personal links include a dog ID in the fragment, never a secret. The examples use synthetic data. See [the guest API](shortcuts/README.md#api-overview).
+Open `/api-docs` at the guest origin for a searchable German and English API reference. Personal links include a dog ID in the fragment, never a secret. The examples use synthetic data. Dashboards can poll `GET /api/v2/dogs/{dog}/stats` for totals and daily counts without downloading the journal. See [the guest API](shortcuts/README.md#api-overview).
 
 ## Another Home Assistant household
 

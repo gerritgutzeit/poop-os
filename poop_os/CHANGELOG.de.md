@@ -1,3 +1,8 @@
+## 0.12.0
+
+- Summen und die Anzahl je Tag für die letzten 1 bis 90 Tage über GET /api/v2/dogs/{dog}/stats abrufen. Dashboards müssen nicht mehr das ganze Journal laden.
+- Der Abruf folgt den bestehenden Zugriffsrechten und funktioniert mit dem separaten Leseschlüssel. Daten und Speicherformat bleiben unverändert.
+
 ## 0.11.2
 
 - Drei ungenutzte Bausteine der Oberfläche entfernt. Verhalten, Daten und API bleiben unverändert.

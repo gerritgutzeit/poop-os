@@ -1,3 +1,8 @@
+## 0.12.0
+
+- Read totals and a count for each of the last 1 to 90 days with GET /api/v2/dogs/{dog}/stats. Dashboards no longer need to download the whole journal.
+- The endpoint follows the existing access rules and accepts the separate read key. Data and stored formats are unchanged.
+
 ## 0.11.2
 
 - Remove three unused interface components. Behaviour, data and the API are unchanged.

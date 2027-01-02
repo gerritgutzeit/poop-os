@@ -4,6 +4,7 @@ import csv
 import io
 import logging
 import sqlite3
+from bisect import bisect_right
 from datetime import datetime, timedelta
 
 from .config import Settings
@@ -140,25 +141,46 @@ class Service:
         logger.info("Ereignis deleted %s", current.id)
         self._sync_mqtt()
 
-    def stats(self) -> dict:
-        now = self.clock.now()
+    def stats(self, author: str | None = None, now: datetime | None = None) -> dict:
+        now = now or self.clock.now()
         try:
-            latest = self.repository.latest()
+            latest = self.repository.latest(author)
             today = to_utc_iso(local_day_start(now, self.zone, 0))
             week = to_utc_iso(local_day_start(now, self.zone, 6))
             month = to_utc_iso(local_day_start(now, self.zone, 29))
             return {
                 "last_poop": latest.as_dict() if latest else None,
-                "count_today": self.repository.count_since(today),
-                "count_total": self.repository.count_since(None),
-                "count_7d": self.repository.count_since(week),
-                "count_30d": self.repository.count_since(month),
+                "count_today": self.repository.count_since(today, author),
+                "count_total": self.repository.count_since(None, author),
+                "count_7d": self.repository.count_since(week, author),
+                "count_30d": self.repository.count_since(month, author),
                 "timezone": self.settings.timezone,
                 "server_time": to_utc_iso(now),
                 "revision": self.repository.revision(),
             }
         except sqlite3.Error as exc:
             raise AppError("database_error", "Die Datenbank ist nicht erreichbar.", 500) from exc
+
+    def daily(self, days: int, author: str | None = None) -> dict:
+        now = self.clock.now()
+        today = now.astimezone(self.zone).date()
+        backwards = range(days - 1, -1, -1)
+        # Local midnights, so a day lasts 23 or 25 hours when the clocks change.
+        starts = [to_utc_iso(local_day_start(now, self.zone, n)) for n in backwards]
+        counts = [0] * days
+        stats = self.stats(author, now)
+        try:
+            for occurred in self.repository.times_since(starts[0], author):
+                counts[bisect_right(starts, occurred) - 1] += 1
+        except sqlite3.Error as exc:
+            raise AppError("database_error", "Die Datenbank ist nicht erreichbar.", 500) from exc
+        return {
+            "stats": stats,
+            "days": [
+                {"date": (today - timedelta(days=n)).isoformat(), "count": count}
+                for n, count in zip(backwards, counts)
+            ],
+        }
 
     def mqtt_snapshot(self) -> dict:
         data = self.stats()

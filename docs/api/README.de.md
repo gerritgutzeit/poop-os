@@ -39,6 +39,7 @@ unset TOKEN
 | Hundeprofile | `PATCH /dogs/{dog}` | [Hund umbenennen](#rename) |
 | Journal | `GET /dogs/{dog}/events` | [Letzte Einträge](#events) |
 | Journal | `GET /dogs/{dog}/data` | [Statistik & Daten](#data) |
+| Journal | `GET /dogs/{dog}/stats` | [Tagesstatistik](#stats) |
 | Journal | `POST /dogs/{dog}/events` | [Eintrag erstellen](#add) |
 | Journal | `PATCH /dogs/{dog}/events/{id}` | [Eintrag ändern](#edit) |
 | Journal | `DELETE /dogs/{dog}/events/{id}` | [Eintrag löschen](#delete) |
@@ -59,7 +60,7 @@ Sende pro Anfrage genau einen Schlüssel im HTTP-Header Authorization. Verwende 
 | Feld | Typ | Beschreibung |
 | --- | --- | --- |
 | `Gast` | `Bearer` | Anmeldung und Aktionen gemäß Freigabe. Eigene Hunde können vollständig verwaltet werden. |
-| `Lesen` | `r1_…` | Nur GET für Profile, Daten und Einträge des eigenen Hundes. Keine Geräte, zusätzlichen Hunde oder Änderungen. |
+| `Lesen` | `r1_…` | Nur GET für Profile, Daten, Statistik und Einträge des eigenen Hundes. Keine Geräte, zusätzlichen Hunde oder Änderungen. |
 | `Schreiben` | `Bearer` | Optionaler Schreibschlüssel einer normalen Freigabe. Nur POST auf /dogs/{dog}/events. |
 | `Kopplung` | `p1_…` | Einmalig für /quick-log/pair. Regulär 10 Minuten, in einer persönlichen Datei maximal 24 Stunden. |
 | `Gerät` | `d1_…` | Nur zum Übertragen von Einträgen über /quick-log/events. |
@@ -164,7 +165,7 @@ Erstellt ein eigenes Profil, wenn der Betreiber zusätzliche Hunde erlaubt hat.
 
 `GET /dogs/{dog}/events` · Gast- oder Leseschlüssel
 
-Liest einzelne Einträge mit Zeit und Ort, neueste zuerst. Für reine Summenfreigaben nutze /data.
+Liest einzelne Einträge mit Zeit und Ort, neueste zuerst. Für reine Summenfreigaben nutze /stats.
 
 | Feld | Typ | Beschreibung |
 | --- | --- | --- |
@@ -246,6 +247,59 @@ Liefert alle sichtbaren Einträge, zugehörige Statistik und deine Rechte für d
       "created_at": "2026-11-17T08:30:25Z",
       "updated_at": "2026-11-17T08:30:25Z",
       "editable": true
+    }
+  ]
+}
+```
+
+[↑ Schnellstart](#start)
+
+<a id="stats"></a>
+
+## Tagesstatistik
+
+`GET /dogs/{dog}/stats` · Gast- oder Leseschlüssel
+
+Liefert Summen und die Anzahl je Kalendertag, ohne das Journal zu übertragen. Geeignet für Dashboards und regelmäßige Abfragen.
+
+| Feld | Typ | Beschreibung |
+| --- | --- | --- |
+| `days` | `integer` | 1 bis 90 Tage einschließlich heute. Ohne Angabe 30. |
+| `stats` | `object` | Dieselben Summen wie in /data. Mit access own zählen nur eigene Einträge. |
+| `stats.last_poop` | `object?` | Letzter Eintrag oder null, auch bei reiner Summenfreigabe. |
+| `days[].date` | `YYYY-MM-DD` | Kalendertag in der angegebenen Zeitzone. Ältester zuerst, heute zuletzt. |
+| `days[].count` | `integer` | Anzahl der Einträge. Tage ohne Eintrag stehen mit 0. |
+
+**Antwort** · `200`
+
+```json
+{
+  "stats": {
+    "count_today": 1,
+    "count_7d": 1,
+    "count_30d": 1,
+    "count_total": 1,
+    "timezone": "Europe/Berlin",
+    "server_time": "2026-11-17T12:00:00Z",
+    "last_poop": {
+      "id": "c5df35c7-b643-44e1-b738-a93d24e50b15",
+      "latitude": 53.55,
+      "longitude": 10.01,
+      "occurred_at": "2026-11-17T08:30:00Z",
+      "source": "manual",
+      "accuracy_m": null,
+      "created_at": "2026-11-17T08:30:25Z",
+      "updated_at": "2026-11-17T08:30:25Z"
+    }
+  },
+  "days": [
+    {
+      "date": "2026-11-16",
+      "count": 0
+    },
+    {
+      "date": "2026-11-17",
+      "count": 1
     }
   ]
 }

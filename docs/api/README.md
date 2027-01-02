@@ -39,6 +39,7 @@ unset TOKEN
 | Dog profiles | `PATCH /dogs/{dog}` | [Rename dog](#rename) |
 | Journal | `GET /dogs/{dog}/events` | [Recent entries](#events) |
 | Journal | `GET /dogs/{dog}/data` | [Stats & data](#data) |
+| Journal | `GET /dogs/{dog}/stats` | [Daily stats](#stats) |
 | Journal | `POST /dogs/{dog}/events` | [Create entry](#add) |
 | Journal | `PATCH /dogs/{dog}/events/{id}` | [Edit entry](#edit) |
 | Journal | `DELETE /dogs/{dog}/events/{id}` | [Delete entry](#delete) |
@@ -59,7 +60,7 @@ Send one key per request in the Authorization header. Use HTTPS and keep keys ou
 | Field | Type | Description |
 | --- | --- | --- |
 | `Guest` | `Bearer` | Login and actions according to the grant. Managed dogs allow editing all their entries. |
-| `Read` | `r1_…` | Only GET profiles, data and events for the managed dog. No devices, extra dogs or changes. |
+| `Read` | `r1_…` | Only GET profiles, data, stats and events for the managed dog. No devices, extra dogs or changes. |
 | `Write` | `Bearer` | Optional write key on a standard grant. Only POST to /dogs/{dog}/events. |
 | `Pairing` | `p1_…` | Single use at /quick-log/pair. Normally 10 minutes, up to 24 hours in a personalised file. |
 | `Device` | `d1_…` | Only sends logs to /quick-log/events. |
@@ -164,7 +165,7 @@ Change the name while keeping the same ID.
 
 `GET /dogs/{dog}/events` · Guest or read key
 
-Fetch individual logs with a time and location, newest first. For totals-only grants use /data.
+Fetch individual logs with a time and location, newest first. For totals-only grants use /stats.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -246,6 +247,59 @@ Return all visible entries, statistics and access rights for this dog.
       "created_at": "2026-11-17T08:30:25Z",
       "updated_at": "2026-11-17T08:30:25Z",
       "editable": true
+    }
+  ]
+}
+```
+
+[↑ Quickstart](#start)
+
+<a id="stats"></a>
+
+## Daily stats
+
+`GET /dogs/{dog}/stats` · Guest or read key
+
+Return totals and a count per calendar day without transferring the journal. Suited to dashboards and regular polling.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `days` | `integer` | 1 to 90 days including today. Defaults to 30. |
+| `stats` | `object` | The same totals as /data. With access own, only your own entries count. |
+| `stats.last_poop` | `object?` | Latest entry or null when empty or limited to totals. |
+| `days[].date` | `YYYY-MM-DD` | Calendar day in the specified time zone. Oldest first, today last. |
+| `days[].count` | `integer` | Number of entries. Days without any are 0. |
+
+**Response** · `200`
+
+```json
+{
+  "stats": {
+    "count_today": 1,
+    "count_7d": 1,
+    "count_30d": 1,
+    "count_total": 1,
+    "timezone": "Europe/Berlin",
+    "server_time": "2026-11-17T12:00:00Z",
+    "last_poop": {
+      "id": "c5df35c7-b643-44e1-b738-a93d24e50b15",
+      "latitude": 53.55,
+      "longitude": 10.01,
+      "occurred_at": "2026-11-17T08:30:00Z",
+      "source": "manual",
+      "accuracy_m": null,
+      "created_at": "2026-11-17T08:30:25Z",
+      "updated_at": "2026-11-17T08:30:25Z"
+    }
+  },
+  "days": [
+    {
+      "date": "2026-11-16",
+      "count": 0
+    },
+    {
+      "date": "2026-11-17",
+      "count": 1
     }
   ]
 }

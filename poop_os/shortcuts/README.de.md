@@ -57,9 +57,9 @@ Mit einem [eigenen Signier-Mac](SIGNING.md) kannst du unter **System → Freund 
 
 ## Gast-API
 
-Öffne `/api-docs` auf der Gastadresse. Die Suche findet Endpunkte nach Pfad, Methode oder Titel. Alle Beispiele sind in cURL, Python und Node.js verfügbar. Schlüssel immer lokal einsetzen. Der separate Leseschlüssel eines Freundes erlaubt nur GET für Profile, Daten und Einträge seines eigenen Hundes. Das gilt auch bei einer zusätzlichen Lesefreigabe für den ersten Hund.
+Öffne `/api-docs` auf der Gastadresse. Die Suche findet Endpunkte nach Pfad, Methode oder Titel. Alle Beispiele sind in cURL, Python und Node.js verfügbar. Schlüssel immer lokal einsetzen. Der separate Leseschlüssel eines Freundes erlaubt nur GET für Profile, Daten, Statistik und Einträge seines eigenen Hundes. Das gilt auch bei einer zusätzlichen Lesefreigabe für den ersten Hund.
 
-`GET /api/v2/dogs/{dog}/events?limit=5&offset=0` liefert die fünf neuesten sichtbaren Einträge. `limit` akzeptiert 1 bis 100 und ist standardmäßig 10. Für die nächste Seite den Wert aus `next_offset` als `offset` übernehmen. Bei `null` ist die letzte Seite erreicht. Die Reihenfolge kann sich durch neue Einträge ändern. Für reine Summenfreigaben steht nur `/data` zur Verfügung.
+`GET /api/v2/dogs/{dog}/events?limit=5&offset=0` liefert die fünf neuesten sichtbaren Einträge. `limit` akzeptiert 1 bis 100 und ist standardmäßig 10. Für die nächste Seite den Wert aus `next_offset` als `offset` übernehmen. Bei `null` ist die letzte Seite erreicht. Die Reihenfolge kann sich durch neue Einträge ändern. Für reine Summenfreigaben stehen `/stats` und `/data` zur Verfügung.
 
 Alle Pfade beziehen sich auf den konfigurierten HTTPS-Ursprung. API-Anfragen verwenden Authorization mit dem Schema Bearer. Der Schlüssel für die Gastseite darf entsprechend der Freigabe lesen und eigene Daten verwalten. Der separate Shortcut-Schlüssel kann ausschließlich erstellen.
 
@@ -69,6 +69,7 @@ Alle Pfade beziehen sich auf den konfigurierten HTTPS-Ursprung. API-Anfragen ver
 | POST /api/v2/dogs | Eigenes Profil im Rahmen des Kontingents anlegen, JSON mit name |
 | PATCH /api/v2/dogs/{dog} | Eigenes Profil umbenennen, JSON mit name |
 | GET /api/v2/dogs/{dog}/data | stats und events, abhängig von der Sichtbarkeit |
+| GET /api/v2/dogs/{dog}/stats?days=30 | Summen und Anzahl je Tag für 1 bis 90 Tage, ohne das Journal |
 | POST /api/v2/dogs/{dog}/events | Beispiel-JSON, 201 bei Anlage, 200 bei Wiederholung, 409 bei Konflikt |
 | PATCH /api/v2/dogs/{dog}/events/{id} | Eigene Einträge korrigieren, latitude und longitude zusammen oder occurred_at, optional accuracy_m |
 | DELETE /api/v2/dogs/{dog}/events/{id} | Eigenen Eintrag löschen |

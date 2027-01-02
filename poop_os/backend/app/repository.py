@@ -231,33 +231,31 @@ class Repository:
             connection.commit()
         return True
 
-    def latest(self) -> Event | None:
+    def latest(self, author: str | None = None) -> Event | None:
+        rows = self.list_events(limit=1, author=author)
+        return rows[0] if rows else None
+
+    def count_since(self, start_iso: str | None, author: str | None = None) -> int:
+        where, params = self._since(start_iso or "", author)
         with self.database.connect() as connection:
             row = connection.execute(
-                """
-                SELECT * FROM poop_events WHERE dog=?
-                ORDER BY occurred_at DESC, created_at DESC, id DESC
-                LIMIT 1
-                """,
-                (self.dog,),
+                f"SELECT COUNT(*) AS n FROM poop_events WHERE {where}", params
             ).fetchone()
-        return _row_to_event(row) if row else None
-
-    def count_since(self, start_iso: str | None) -> int:
-        with self.database.connect() as connection:
-            if start_iso is None:
-                row = connection.execute(
-                    "SELECT COUNT(*) AS n FROM poop_events WHERE dog=?", (self.dog,)
-                ).fetchone()
-            else:
-                row = connection.execute(
-                    "SELECT COUNT(*) AS n FROM poop_events WHERE dog=? AND occurred_at >= ?",
-                    (
-                        self.dog,
-                        start_iso,
-                    ),
-                ).fetchone()
         return int(row["n"])
+
+    def times_since(self, start_iso: str, author: str | None = None) -> list[str]:
+        where, params = self._since(start_iso, author)
+        with self.database.connect() as connection:
+            rows = connection.execute(
+                f"SELECT occurred_at FROM poop_events WHERE {where}", params
+            ).fetchall()
+        return [row["occurred_at"] for row in rows]
+
+    def _since(self, start_iso: str, author: str | None) -> tuple[str, tuple]:
+        # Without an author the index on dog and time answers the query on its own.
+        if author is None:
+            return "dog=? AND occurred_at>=?", (self.dog, start_iso)
+        return "dog=? AND occurred_at>=? AND author=?", (self.dog, start_iso, author)
 
     def revision(self) -> str:
         with self.database.connect() as connection:

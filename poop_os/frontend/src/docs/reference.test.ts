@@ -8,7 +8,7 @@ describe("Guest API documentation", () => {
     const en = signature("en")
     expect(en).toEqual(signature("de"))
     expect(new Set(en.map((row) => row.id)).size).toBe(en.length)
-    expect(en.filter((row) => row.method)).toHaveLength(13)
+    expect(en.filter((row) => row.method)).toHaveLength(14)
   })
   it("contains no issued credentials and keeps journal fixtures consistent", () => {
     const topics = reference("de", sampleDog)
