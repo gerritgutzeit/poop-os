@@ -238,6 +238,7 @@ class Sync:
             points = sorted(
                 (round(e.latitude, digits), round(e.longitude, digits))
                 for e in s.repository.list_all_chronological()
+                if e.latitude is not None
             )
         return Snapshot(
             version=1,

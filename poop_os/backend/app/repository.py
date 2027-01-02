@@ -9,8 +9,8 @@ from .db import Database, require_active
 @dataclass(frozen=True)
 class Event:
     id: str
-    latitude: float
-    longitude: float
+    latitude: float | None
+    longitude: float | None
     accuracy_m: float | None
     occurred_at: str
     created_at: str
@@ -174,8 +174,8 @@ class Repository:
     def update(
         self,
         event_id: str,
-        latitude: float,
-        longitude: float,
+        latitude: float | None,
+        longitude: float | None,
         accuracy_m: float | None,
         occurred_at: str,
         updated_at: str,

@@ -70,8 +70,8 @@ Alle Pfade beziehen sich auf den konfigurierten HTTPS-Ursprung. API-Anfragen ver
 | PATCH /api/v2/dogs/{dog} | Eigenes Profil umbenennen, JSON mit name |
 | GET /api/v2/dogs/{dog}/data | stats und events, abhängig von der Sichtbarkeit |
 | GET /api/v2/dogs/{dog}/stats?days=30 | Summen und Anzahl je Tag für 1 bis 90 Tage, ohne das Journal |
-| POST /api/v2/dogs/{dog}/events | Beispiel-JSON, 201 bei Anlage, 200 bei Wiederholung, 409 bei Konflikt |
-| PATCH /api/v2/dogs/{dog}/events/{id} | Eigene Einträge korrigieren, latitude und longitude zusammen oder occurred_at, optional accuracy_m |
+| POST /api/v2/dogs/{dog}/events | Beispiel-JSON, 201 bei Anlage, 200 bei Wiederholung, 409 bei Konflikt. Bei unbekanntem Ort beide Koordinaten weglassen |
+| PATCH /api/v2/dogs/{dog}/events/{id} | Eigene Einträge korrigieren oder einen Ort nachtragen, latitude und longitude zusammen oder occurred_at, optional accuracy_m |
 | DELETE /api/v2/dogs/{dog}/events/{id} | Eigenen Eintrag löschen |
 
 Änderungen und Löschungen liefern 204. Fremde Profile und unzulässige Änderungen liefern 404, ein ungültiger Schlüssel 401, fehlende Rechte 403. Für die eigenen Beiträge nach einem Schlüsselwechsel „Erneuern“ verwenden.

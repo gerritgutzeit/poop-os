@@ -1,8 +1,8 @@
 export type EventItem = {
   editable?: boolean
   id: string
-  latitude: number
-  longitude: number
+  latitude: number | null
+  longitude: number | null
   accuracy_m: number | null
   occurred_at: string
   created_at: string
@@ -32,8 +32,8 @@ export type SetupInfo = {
 
 export type CreateBody = {
   id: string
-  latitude: number
-  longitude: number
+  latitude: number | null
+  longitude: number | null
   accuracy_m: number | null
   occurred_at: string
   source: "manual" | "ios_shortcut"

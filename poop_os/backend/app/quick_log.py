@@ -15,7 +15,7 @@ from starlette.concurrency import run_in_threadpool
 from .db import require_active
 from .errors import AppError
 from .profiles import Named, digest, manager, origin, require, scoped
-from .schemas import CreateEvent
+from .schemas import LocatedEvent
 from .timeutil import to_utc_iso
 
 PAIR_SECONDS = 600
@@ -65,7 +65,7 @@ def decode_queue(data, service):
             if line.strip() in {"", "QL1"}:
                 continue
             eid, when, latitude, longitude = line.strip().split("|")
-            event = CreateEvent(
+            event = LocatedEvent(
                 id=eid,
                 occurred_at=when,
                 latitude=latitude.replace(",", "."),

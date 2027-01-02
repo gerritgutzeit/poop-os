@@ -11,8 +11,8 @@ class CreateEvent(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     id: UUID
-    latitude: float = Field(ge=-90, le=90)
-    longitude: float = Field(ge=-180, le=180)
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
     accuracy_m: float | None = Field(default=None, ge=0)
     occurred_at: datetime
     source: Literal["ios_shortcut", "manual"]
@@ -23,6 +23,13 @@ class CreateEvent(BaseModel):
         if value.tzinfo is None:
             raise ValueError("timezone required")
         return value
+
+
+class LocatedEvent(CreateEvent):
+    """Quick Log and the older v1 API always send a place."""
+
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
 
 
 class PatchEvent(BaseModel):

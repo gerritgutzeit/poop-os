@@ -1,4 +1,4 @@
-# POOP/OS 0.12.0
+# POOP/OS 0.13.0
 
 [Deutsche Anleitung](DOCS.de.md) · [Project](https://github.com/gerritgutzeit/poop-os)
 
@@ -13,6 +13,8 @@
 The four totals and the radar describe the selected dog. Filters narrow charts, map results and journal entries. Today and the rolling 7- and 30-day windows follow the configured time zone. Missing records tell you nothing about what happened on that day. Intervals use consecutive matches. The busiest window spans three whole hours and can cross midnight.
 
 The radar uses the median position and a radius covering at least 90 percent of entries. Open the map for all positions. When you allow maps, your browser requests tiles from OpenFreeMap, which can observe your IP address and the area being viewed. Markers are drawn in your browser. Reload to clear the choice. Location entry using the device requires browser permission.
+
+If you log an entry afterwards and do not know the place, choose **Save without a place**. It counts in totals, charts and sensors and appears in the journal as **Unknown place**, but not on the map, in the radar or among places. Open the entry and choose **Edit** to add coordinates later. Map shares in Sync leave it out. Quick Log always records a place.
 
 When MQTT is available, the suggested first sensor IDs are `sensor.poop_os_main_last_poop`, `sensor.poop_os_main_count_today` and `sensor.poop_os_main_count_total`. More profiles get their own devices. Renaming a dog keeps its IDs. For received profiles, sensors are opt-in. Their totals reflect the sender's time zone. Review dashboard, MQTT and history access independently.
 
@@ -53,5 +55,7 @@ Use [Poop Sync](relay/README.md). Each household retains its own database. Excha
 ## Backups and upgrades
 
 Keep a private app backup before each upgrade. It contains precise locations, keys and credentials. JSON and CSV exports are not full backups. A new repository installation does not inherit the local app's data or entity registry. The compatibility path applies only when an existing data directory is actually available. A legacy journal retains its original name and MQTT identities. If both database names exist, stop and resolve the conflict from verified backups. Never run two copies with the same sync identity or MQTT IDs.
+
+Version 0.13.0 rebuilds the journal table to allow entries without a place. Versions before 0.13.0 still start with the updated database, but requests and map shares fail once it contains such an entry. Make a backup before updating and restore it if you go back.
 
 For existing local shortcuts, `POST /api/v1/poops` on the private port 8765 remains scoped to the first profile. Keep the port closed unless required. For rollback, retain the previous image, export new entries and restore the matching app backup on the original instance.

@@ -165,14 +165,14 @@ Change the name while keeping the same ID.
 
 `GET /dogs/{dog}/events` · Guest or read key
 
-Fetch individual logs with a time and location, newest first. For totals-only grants use /stats.
+Fetch individual logs with a time and, if known, a location, newest first. For totals-only grants use /stats.
 
 | Field | Type | Description |
 | --- | --- | --- |
 | `limit` | `integer` | 1 to 100 entries per page. Defaults to 10. |
 | `offset` | `integer` | Number of records to skip. Starts at 0. |
 | `next_offset` | `integer?` | Use as the next offset. A null value means no more pages. |
-| `events[]` | `array` | Each log records a point and time. Full walk routes are not recorded. |
+| `events[]` | `array` | Each log records a time and point. latitude and longitude are null when the place is unknown. Full walk routes are not recorded. |
 
 **Response** · `200`
 
@@ -313,15 +313,15 @@ Return totals and a count per calendar day without transferring the journal. Sui
 
 `POST /dogs/{dog}/events` · Guest with write access or write key
 
-Log a timestamp and location. Use a new UUID for each new entry.
+Log a timestamp with or without a location. Use a new UUID for each new entry. If the place is unknown, omit both coordinates and accuracy_m or send them as null.
 
-> 201 created, 200 identical retry, 409 conflicting ID. Replace sample data before sending.
+> 201 created, 200 identical retry, 409 conflicting ID. A single coordinate or accuracy_m without a location returns 400. Replace sample data before sending.
 
 | Field | Type | Description |
 | --- | --- | --- |
 | `id` | `UUID` | Reuse the ID for retries. |
-| `latitude` | `number` | Latitude from −90 to 90. |
-| `longitude` | `number` | Longitude from −180 to 180. |
+| `latitude` | `number?` | Latitude from −90 to 90. |
+| `longitude` | `number?` | Longitude from −180 to 180. |
 | `accuracy_m` | `number?` | Optional accuracy in metres, at least 0. |
 | `occurred_at` | `ISO 8601` | Time with zone offset. Responses use UTC. |
 | `source` | `string` | manual / ios_shortcut |
@@ -355,7 +355,7 @@ Log a timestamp and location. Use a new UUID for each new entry.
 
 `PATCH /dogs/{dog}/events/{id}` · Guest key with write access
 
-Update an editable event. Always send both coordinates together.
+Update an editable event. Always send both coordinates together. This also adds a missing location later. An existing location cannot be removed.
 
 | Field | Type | Description |
 | --- | --- | --- |

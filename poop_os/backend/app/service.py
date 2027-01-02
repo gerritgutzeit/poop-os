@@ -29,10 +29,25 @@ def normalize_accuracy(value: float | None) -> float | None:
     return round(float(value), 1)
 
 
+def normalize_coordinate(value: float | None) -> float | None:
+    return None if value is None else round(value, 7)
+
+
+def check_location(
+    latitude: float | None, longitude: float | None, accuracy: float | None
+) -> None:
+    if (latitude is None) != (longitude is None):
+        raise AppError(
+            "validation_error", "Breiten- und Längengrad nur gemeinsam angeben.", 400
+        )
+    if latitude is None and accuracy is not None:
+        raise AppError("validation_error", "Genauigkeit nur mit Ort angeben.", 400)
+
+
 def same_event(stored: Event, incoming: Event) -> bool:
     return (
-        round(stored.latitude, 7) == incoming.latitude
-        and round(stored.longitude, 7) == incoming.longitude
+        normalize_coordinate(stored.latitude) == incoming.latitude
+        and normalize_coordinate(stored.longitude) == incoming.longitude
         and stored.occurred_at == incoming.occurred_at
         and normalize_accuracy(stored.accuracy_m) == incoming.accuracy_m
         and stored.source == incoming.source
@@ -50,12 +65,13 @@ class Service:
     def create(self, payload: CreateEvent, allowed_sources: set[str]) -> tuple[str, Event]:
         if payload.source not in allowed_sources:
             raise AppError("validation_error", "Quelle nicht erlaubt.", 400)
+        check_location(payload.latitude, payload.longitude, payload.accuracy_m)
         occurred = self._checked_time(payload.occurred_at)
         now = to_utc_iso(self.clock.now())
         incoming = Event(
             id=str(payload.id).lower(),
-            latitude=round(payload.latitude, 7),
-            longitude=round(payload.longitude, 7),
+            latitude=normalize_coordinate(payload.latitude),
+            longitude=normalize_coordinate(payload.longitude),
             accuracy_m=normalize_accuracy(payload.accuracy_m),
             occurred_at=occurred,
             created_at=now,
@@ -107,12 +123,16 @@ class Service:
                 "Breiten- und Längengrad nur gemeinsam ändern.",
                 400,
             )
-        latitude = round(payload.latitude, 7) if lat_set and payload.latitude is not None else current.latitude
-        longitude = round(payload.longitude, 7) if lon_set and payload.longitude is not None else current.longitude
+        # Two null values leave the place unchanged, as they always have.
+        latitude, longitude = current.latitude, current.longitude
+        if payload.latitude is not None or payload.longitude is not None:
+            latitude = normalize_coordinate(payload.latitude)
+            longitude = normalize_coordinate(payload.longitude)
         if "accuracy_m" in fields:
             accuracy = normalize_accuracy(payload.accuracy_m)
         else:
             accuracy = current.accuracy_m
+        check_location(latitude, longitude, accuracy)
         if "occurred_at" in fields and payload.occurred_at is not None:
             occurred = self._checked_time(payload.occurred_at)
         else:

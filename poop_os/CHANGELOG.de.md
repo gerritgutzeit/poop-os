@@ -1,3 +1,10 @@
+## 0.13.0
+
+- Einträge ohne Ort speichern, wenn der Ort unbekannt ist. Das geht in der Oberfläche und über POST /api/v2/dogs/{dog}/events. Die Koordinaten lassen sich später ergänzen.
+- Einträge ohne Ort zählen in Summen, Diagrammen und Sensoren und stehen im Journal als Ort unbekannt. Karte, Radar und geteilte Karten lassen sie aus. Exporte enthalten leere Koordinaten.
+- Quick Log und die ältere lokale Shortcut-Schnittstelle verlangen weiterhin einen Ort.
+- Vor dem Update sichern. Die Journaltabelle wird umgebaut und behält alle Einträge. Versionen vor 0.13.0 kommen mit Einträgen ohne Ort nicht zurecht. Für einen Rückweg die Sicherung einspielen.
+
 ## 0.12.0
 
 - Summen und die Anzahl je Tag für die letzten 1 bis 90 Tage über GET /api/v2/dogs/{dog}/stats abrufen. Dashboards müssen nicht mehr das ganze Journal laden.

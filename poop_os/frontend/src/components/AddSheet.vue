@@ -12,8 +12,8 @@ const emit = defineEmits<{
   save: [
     payload: {
       id: string
-      latitude: number
-      longitude: number
+      latitude: number | null
+      longitude: number | null
       accuracy_m: number | null
       occurred_at: string
     },
@@ -74,14 +74,14 @@ function locate() {
 }
 
 async function save() {
-  if (!position.value || saving.value) return
+  if (saving.value) return
   saving.value = true
   try {
     emit("save", {
       id: draftId.value,
-      latitude: position.value.latitude,
-      longitude: position.value.longitude,
-      accuracy_m: position.value.accuracy,
+      latitude: position.value?.latitude ?? null,
+      longitude: position.value?.longitude ?? null,
+      accuracy_m: position.value?.accuracy ?? null,
       occurred_at: wallTimeToUtc(when.value, props.timeZone).toISOString(),
     })
   } finally {
@@ -158,7 +158,7 @@ onUnmounted(() => map?.remove())
         <p v-else-if="position" class="text-sm text-stone-500">
           {{ position.latitude.toFixed(5) }}, {{ position.longitude.toFixed(5) }}
         </p>
-        <p v-else class="text-sm text-stone-500">{{ t("Punkt auf der Karte setzen.") }}</p>
+        <p v-else class="text-sm text-stone-500">{{ t("Punkt auf der Karte setzen oder ohne Ort speichern.") }}</p>
         <label class="block text-sm">
           {{ t("Zeitpunkt") }}
           <input
@@ -170,10 +170,10 @@ onUnmounted(() => map?.remove())
         <button
           type="button"
           class="w-full rounded-full bg-stone-900 px-4 py-3 text-sm font-medium text-white disabled:opacity-40 dark:bg-stone-100 dark:text-stone-900"
-          :disabled="!position || saving"
+          :disabled="saving"
           @click="save"
         >
-          {{ t("Speichern") }}
+          {{ position ? t("Speichern") : t("Ohne Ort speichern") }}
         </button>
       </div>
     </section>

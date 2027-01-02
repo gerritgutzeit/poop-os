@@ -61,7 +61,6 @@
   "Geschäft eintragen": "Log a poop",
   "Schließen": "Close",
   "Aktuellen Standort verwenden": "Use current location",
-  "Punkt auf der Karte setzen.": "Select a point on the map.",
   "Zeitpunkt": "Date and time",
   "Speichern": "Save",
   "Lieblingsstelle": "Favourite spot",
@@ -446,5 +445,12 @@
   "Andere Hunde hängen an diesem Gastzugang.": "Other dogs depend on this guest pass.",
   "Das Profil und sein Journal werden endgültig gelöscht. Die zugehörigen Schlüssel, Gerätekopplungen und Sensoren werden entfernt.": "This profile and its journal will be permanently deleted. Associated keys, device pairings and sensors will be removed.",
   "Zugänge inaktiver Profile": "Access to inactive profiles",
-  "Eigene Hunde des Gastes bleiben erreichbar. Ein Widerruf sperrt den gesamten Zugang.": "Guests can still access their own dogs. Revocation disables the entire pass."
+  "Eigene Hunde des Gastes bleiben erreichbar. Ein Widerruf sperrt den gesamten Zugang.": "Guests can still access their own dogs. Revocation disables the entire pass.",
+  "Punkt auf der Karte setzen oder ohne Ort speichern.": "Select a point on the map or save without a place.",
+  "Ohne Ort speichern": "Save without a place",
+  "Ort unbekannt": "Unknown place",
+  "{n} ohne Ort": "{n} without a place",
+  "Koordinaten eintragen oder leer lassen, wenn der Ort unbekannt ist.": "Enter coordinates, or leave them empty if the place is unknown.",
+  "Breiten- und Längengrad nur gemeinsam angeben.": "Provide latitude and longitude together.",
+  "Genauigkeit nur mit Ort angeben.": "Accuracy needs a place."
 }

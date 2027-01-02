@@ -1,3 +1,5 @@
+import type { EventItem } from "../types"
+
 export type GeoPoint = {
   id: string
   latitude: number
@@ -12,6 +14,17 @@ export type GeoCluster = {
   count: number
   lastOccurredAt: string
   events: GeoPoint[]
+}
+
+// What the entry dialog shows: a place on the map or a single entry, which may have no place.
+export type Selection = Pick<GeoCluster, "id" | "count" | "lastOccurredAt"> & {
+  events: { id: string; latitude: number | null; longitude: number | null; occurredAt: string }[]
+}
+
+export function locatedPoints(events: EventItem[]): GeoPoint[] {
+  return events.flatMap(({ id, latitude, longitude, occurred_at }) =>
+    latitude === null || longitude === null ? [] : [{ id, latitude, longitude, occurredAt: occurred_at }],
+  )
 }
 
 export const CLUSTER_COLORS = {

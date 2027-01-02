@@ -16,7 +16,7 @@ from .constants import MAX_BODY_BYTES, SUPERVISOR_IP
 from .errors import AppError
 from .profiles import manager, require, routes
 from .quick_log import DOWNLOAD, DOWNLOAD_EN, LOG_PATH, MAX_QUEUE
-from .schemas import CreateEvent, PatchEvent
+from .schemas import LocatedEvent, PatchEvent
 from .service import Service
 
 logger = logging.getLogger("poop_os")
@@ -154,7 +154,7 @@ def create_external_app(settings: Settings, service: Service) -> FastAPI:
         return _health_response(service)
 
     @app.post("/api/v1/poops")
-    def create_poop(payload: CreateEvent, request: Request):
+    def create_poop(payload: LocatedEvent, request: Request):
         _require_token(settings, request)
         status, event = service.create(payload, {"ios_shortcut"})
         logger.info("extern %s %s", status, event.id)
@@ -202,7 +202,7 @@ def create_ingress_app(settings: Settings, service: Service) -> FastAPI:
         return service.get(event_id).as_dict()
 
     @app.post("/api/v1/poops")
-    def create_poop(payload: CreateEvent):
+    def create_poop(payload: LocatedEvent):
         status, event = service.create(payload, {"ios_shortcut", "manual"})
         logger.info("ingress %s %s", status, event.id)
         return _create_response(status, event)

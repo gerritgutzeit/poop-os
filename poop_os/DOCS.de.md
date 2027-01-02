@@ -1,4 +1,4 @@
-# POOP/OS 0.12.0
+# POOP/OS 0.13.0
 
 ## Erste Einrichtung
 
@@ -19,6 +19,8 @@ Vor dem Update ein geschütztes App-Backup und die lokalen Quellen sichern. Eine
 Bei neuen Installationen veröffentlicht die App nach der Einrichtung die drei MQTT-Sensoren des ersten Hundes mit den vorgeschlagenen IDs `sensor.poop_os_main_last_poop`, `sensor.poop_os_main_count_today` und `sensor.poop_os_main_count_total`. Eine Namensänderung ändert diese Kennungen nicht.
 
 Die App nutzt die Zeitzone aus **timezone**. Zeitfenster 7 und 30 Tage schließen heute ein. Die vier hellen Kennzahlen und das Radar beziehen sich immer auf das ausgewählte Profil. Die Filter darunter wirken auf Diagramme, Karte und Journal. Ein Tag ohne Eintrag belegt keine Aktivität oder Inaktivität. Abstände werden zwischen aufeinanderfolgenden Treffern berechnet. Das stärkste Fenster umfasst drei volle Uhrzeitstunden einschließlich eines möglichen Tageswechsels. Das Radar zeigt Punkte um die Medianposition mit einem Radius, der mindestens 90 Prozent der Einträge abdeckt. Alle Orte sind auf der Karte sichtbar. Nach deiner Zustimmung für diese Sitzung liefert OpenFreeMap Kartendaten und kann dabei den sichtbaren Kartenausschnitt sowie die IP-Adresse sehen.
+
+Ist der Ort bei einem nachgetragenen Eintrag unbekannt, **Ohne Ort speichern** wählen. Der Eintrag zählt in Summen, Diagrammen und Sensoren und steht im Journal als **Ort unbekannt**. Auf der Karte, im Radar und bei den Lieblingsorten fehlt er. Über **Korrigieren** lassen sich die Koordinaten später ergänzen. Kartenfreigaben in Sync lassen ihn aus. Quick Log erfasst immer einen Ort.
 
 ## Hunde verwalten
 
@@ -79,5 +81,7 @@ Den eigenen Hund wählen und einzeln entscheiden, welche Summen, letzter Zeitpun
 Widerrufen sendet eine verschlüsselte Löschmeldung. Der Empfänger muss das Relay erreichen und die Meldung vor Ablauf der Aufbewahrung abholen. Bereits kopierte Orte, Gerätehistorie, Backups oder Offline-Kopien können nicht zurückgerufen werden. Der Empfänger kann geteilte Daten unter Sync durch Entfernen des Haushalts löschen. Eigene Freigaben an diesen Haushalt müssen zuvor widerrufen und übertragen sein.
 
 ## Sicherung
+
+Version 0.13.0 baut die Journaltabelle um, damit Einträge ohne Ort möglich sind. Versionen vor 0.13.0 starten zwar mit der aktualisierten Datenbank, aber Anfragen und Kartenfreigaben schlagen fehl, sobald sie einen solchen Eintrag enthält. Vor dem Update sichern und für einen Rückweg diese Sicherung einspielen.
 
 SQLite und der private Sync-Schlüssel liegen im App-Datenverzeichnis. App-Backups vertraulich behandeln. JSON und CSV enthalten genaue Orte und sind kein vollständiger Ersatz für das App-Backup. Bei notwendigem Rückbau zuerst neue Einträge exportieren, den alten Quellordner wiederherstellen und die gesicherte App-Version mit ihren Daten gezielt zurückspielen. Nicht gleichzeitig zwei Instanzen mit derselben Sync-Identität betreiben.

@@ -6,7 +6,7 @@
 
 Wann war das letzte Geschäft? POOP/OS speichert ein eigenes Journal pro Hund auf deinem Home Assistant. Beim Spaziergang genügt nach der Einrichtung ein Tastendruck auf dem iPhone. Zu Hause kannst du Zeiten, Wochentage und Orte vergleichen.
 
-**0.12.0 · Beta** · Home Assistant OS · Deutsch und Englisch
+**0.13.0 · Beta** · Home Assistant OS · Deutsch und Englisch
 
 Vor dem Test bestehende Installationen sichern. Die Repository-App hat einen eigenen Datenordner. Vor dem Wechsel die [Hinweise zur Übernahme](poop_os/DOCS.de.md#update-bestehender-installationen) lesen.
 

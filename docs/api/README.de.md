@@ -165,14 +165,14 @@ Erstellt ein eigenes Profil, wenn der Betreiber zusätzliche Hunde erlaubt hat.
 
 `GET /dogs/{dog}/events` · Gast- oder Leseschlüssel
 
-Liest einzelne Einträge mit Zeit und Ort, neueste zuerst. Für reine Summenfreigaben nutze /stats.
+Liest einzelne Einträge mit Zeit und, falls bekannt, Ort, neueste zuerst. Für reine Summenfreigaben nutze /stats.
 
 | Feld | Typ | Beschreibung |
 | --- | --- | --- |
 | `limit` | `integer` | 1 bis 100 Einträge pro Seite. Ohne Angabe 10. |
 | `offset` | `integer` | Anzahl der übersprungenen Einträge. Beginnt bei 0. |
 | `next_offset` | `integer?` | Als offset übernehmen. null bedeutet, dass es keine weitere Seite gibt. |
-| `events[]` | `array` | Einzelne Orte und Uhrzeiten. Es werden keine vollständigen Gassirouten aufgezeichnet. |
+| `events[]` | `array` | Einzelne Uhrzeiten und Orte. latitude und longitude sind null, wenn der Ort unbekannt ist. Es werden keine vollständigen Gassirouten aufgezeichnet. |
 
 **Antwort** · `200`
 
@@ -313,15 +313,15 @@ Liefert Summen und die Anzahl je Kalendertag, ohne das Journal zu übertragen. G
 
 `POST /dogs/{dog}/events` · Gast mit Schreibrecht oder Schreibschlüssel
 
-Speichert einen Ort mit Zeitstempel. Verwende für jeden neuen Eintrag eine neue UUID.
+Speichert einen Zeitstempel mit oder ohne Ort. Verwende für jeden neuen Eintrag eine neue UUID. Bei unbekanntem Ort beide Koordinaten und accuracy_m weglassen oder als null senden.
 
-> 201 erstellt, 200 identische Wiederholung, 409 ID-Konflikt. Ersetze die Beispieldaten vor dem Senden.
+> 201 erstellt, 200 identische Wiederholung, 409 ID-Konflikt. Nur eine Koordinate oder accuracy_m ohne Ort ergibt 400. Ersetze die Beispieldaten vor dem Senden.
 
 | Feld | Typ | Beschreibung |
 | --- | --- | --- |
 | `id` | `UUID` | Bei Wiederholung identisch lassen. |
-| `latitude` | `number` | Breitengrad von −90 bis 90. |
-| `longitude` | `number` | Längengrad von −180 bis 180. |
+| `latitude` | `number?` | Breitengrad von −90 bis 90. |
+| `longitude` | `number?` | Längengrad von −180 bis 180. |
 | `accuracy_m` | `number?` | Optionale Genauigkeit in Metern, mindestens 0. |
 | `occurred_at` | `ISO 8601` | Datum und Uhrzeit mit Zeitzone. Antworten verwenden UTC. |
 | `source` | `string` | manual / ios_shortcut |
@@ -355,7 +355,7 @@ Speichert einen Ort mit Zeitstempel. Verwende für jeden neuen Eintrag eine neue
 
 `PATCH /dogs/{dog}/events/{id}` · Gastschlüssel mit Schreibrecht
 
-Ändert einen bearbeitbaren Eintrag. Neue Koordinaten immer als Paar senden.
+Ändert einen bearbeitbaren Eintrag. Neue Koordinaten immer als Paar senden. So lässt sich auch ein fehlender Ort nachtragen. Ein vorhandener Ort kann nicht entfernt werden.
 
 | Feld | Typ | Beschreibung |
 | --- | --- | --- |

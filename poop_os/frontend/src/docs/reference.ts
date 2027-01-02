@@ -300,8 +300,8 @@ export function reference(lang: Language, dog: string): Topic[] {
       path: p + "/events",
       access: read,
       description: l(
-        "Liest einzelne Einträge mit Zeit und Ort, neueste zuerst. Für reine Summenfreigaben nutze /stats.",
-        "Fetch individual logs with a time and location, newest first. For totals-only grants use /stats.",
+        "Liest einzelne Einträge mit Zeit und, falls bekannt, Ort, neueste zuerst. Für reine Summenfreigaben nutze /stats.",
+        "Fetch individual logs with a time and, if known, a location, newest first. For totals-only grants use /stats.",
       ),
       fields: [
         [
@@ -326,8 +326,8 @@ export function reference(lang: Language, dog: string): Topic[] {
           "events[]",
           "array",
           l(
-            "Einzelne Orte und Uhrzeiten. Es werden keine vollständigen Gassirouten aufgezeichnet.",
-            "Each log records a point and time. Full walk routes are not recorded.",
+            "Einzelne Uhrzeiten und Orte. latitude und longitude sind null, wenn der Ort unbekannt ist. Es werden keine vollständigen Gassirouten aufgezeichnet.",
+            "Each log records a time and point. latitude and longitude are null when the place is unknown. Full walk routes are not recorded.",
           ),
         ],
       ],
@@ -454,17 +454,20 @@ export function reference(lang: Language, dog: string): Topic[] {
       path: p + "/events",
       access: l("Gast mit Schreibrecht oder Schreibschlüssel", "Guest with write access or write key"),
       description: l(
-        "Speichert einen Ort mit Zeitstempel. Verwende für jeden neuen Eintrag eine neue UUID.",
-        "Log a timestamp and location. Use a new UUID for each new entry.",
+        "Speichert einen Zeitstempel mit oder ohne Ort. Verwende für jeden neuen Eintrag eine neue UUID. Bei unbekanntem Ort beide Koordinaten und accuracy_m weglassen oder als null senden.",
+        "Log a timestamp with or without a location. Use a new UUID for each new entry. If the place is unknown, omit both coordinates and accuracy_m or send them as null.",
       ),
       fields: [
         ["id", "UUID", l("Bei Wiederholung identisch lassen.", "Reuse the ID for retries.")],
-        ...coordinates,
+        ...coordinates.map(
+          ([field, type, text]): [string, string, string] =>
+            field === "latitude" || field === "longitude" ? [field, "number?", text] : [field, type, text],
+        ),
         ["source", "string", "manual / ios_shortcut"],
       ],
       note: l(
-        "201 erstellt, 200 identische Wiederholung, 409 ID-Konflikt. Ersetze die Beispieldaten vor dem Senden.",
-        "201 created, 200 identical retry, 409 conflicting ID. Replace sample data before sending.",
+        "201 erstellt, 200 identische Wiederholung, 409 ID-Konflikt. Nur eine Koordinate oder accuracy_m ohne Ort ergibt 400. Ersetze die Beispieldaten vor dem Senden.",
+        "201 created, 200 identical retry, 409 conflicting ID. A single coordinate or accuracy_m without a location returns 400. Replace sample data before sending.",
       ),
       payload: evt,
       status: 201,
@@ -478,8 +481,8 @@ export function reference(lang: Language, dog: string): Topic[] {
       path: p + "/events/{id}",
       access: edit,
       description: l(
-        "Ändert einen bearbeitbaren Eintrag. Neue Koordinaten immer als Paar senden.",
-        "Update an editable event. Always send both coordinates together.",
+        "Ändert einen bearbeitbaren Eintrag. Neue Koordinaten immer als Paar senden. So lässt sich auch ein fehlender Ort nachtragen. Ein vorhandener Ort kann nicht entfernt werden.",
+        "Update an editable event. Always send both coordinates together. This also adds a missing location later. An existing location cannot be removed.",
       ),
       fields: coordinates,
       payload: { latitude: 53.56, longitude: 10.02 },

@@ -1,3 +1,10 @@
+## 0.13.0
+
+- Log an entry without a location when the place is unknown, in the interface and through POST /api/v2/dogs/{dog}/events. Add the coordinates later with an edit.
+- Entries without a location count in totals, charts and sensors and appear in the journal as unknown place. The map, radar and shared maps leave them out. Exports contain empty coordinates.
+- Quick Log and the older local shortcut API still require a location.
+- Back up before updating. The journal table is rebuilt and keeps all entries. Versions before 0.13.0 cannot handle entries without a location, so restore the backup if you go back.
+
 ## 0.12.0
 
 - Read totals and a count for each of the last 1 to 90 days with GET /api/v2/dogs/{dog}/stats. Dashboards no longer need to download the whole journal.

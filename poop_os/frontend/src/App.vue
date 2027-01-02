@@ -5,7 +5,7 @@ import { computed, ref, onMounted, onUnmounted, watch, defineAsyncComponent, nex
 import { api, ApiError, login, type Profile, type User } from "./api"
 import { analysis, duration, pad, week as deWeek } from "./geo/analytics"
 import { shiftDay, dayKey, zonedParts, formatAbsolute, formatRelative } from "./geo/time"
-import { clusterEvents, type GeoPoint, type GeoCluster } from "./geo/cluster"
+import { clusterEvents, locatedPoints, type Selection } from "./geo/cluster"
 import type { Stats, EventItem } from "./types"
 import Radar from "./components/Radar.vue"
 import Bars from "./components/Bars.vue"
@@ -30,7 +30,7 @@ const stats = ref<Stats>(),
   saving = ref(false),
   error = ref("")
 const dialog = ref<HTMLDialogElement>(),
-  selected = ref<GeoCluster>(),
+  selected = ref<Selection>(),
   adding = ref(false)
 const range = ref("Alle"),
   from = ref(""),
@@ -76,14 +76,9 @@ const rows = computed(() =>
     )
   }),
 )
-const points = computed<GeoPoint[]>(() =>
-  rows.value.map((e) => ({
-    id: e.id,
-    latitude: e.latitude,
-    longitude: e.longitude,
-    occurredAt: e.occurred_at,
-  })),
-)
+// Entries without a place count everywhere except on the map, in the radar and in places.
+const points = computed(() => locatedPoints(rows.value))
+const unplaced = computed(() => rows.value.length - points.value.length)
 const groups = computed(() =>
   clusterEvents(points.value, Math.max(1, Math.min(200, radius.value || 1))).sort(
     (a, b) => b.count - a.count,
@@ -263,7 +258,7 @@ function close() {
   adding.value = false
   selected.value = undefined
 }
-async function open(item?: GeoCluster) {
+async function open(item?: Selection) {
   error.value = ""
   selected.value = item
   adding.value = !item
@@ -271,8 +266,10 @@ async function open(item?: GeoCluster) {
   dialog.value?.showModal()
 }
 function detail(id: string) {
-  const p = points.value.find((x) => x.id === id)
-  if (p) open({ ...p, lastOccurredAt: p.occurredAt, count: 1, events: [p] })
+  const e = rows.value.find((x) => x.id === id)
+  if (!e) return
+  const { latitude, longitude, occurred_at: occurredAt } = e
+  open({ id, count: 1, lastOccurredAt: occurredAt, events: [{ id, latitude, longitude, occurredAt }] })
 }
 function focusGroup(id: string) {
   const g = groups.value.find((g) => g.id === id)
@@ -374,16 +371,7 @@ watch(page, () => (limit.value = 30))
             </div>
           </div>
           <button v-if="full" class="scope" @click="go('Karte')" :aria-label="t('Karte öffnen')">
-            <Radar
-              :points="
-                events.map((e) => ({
-                  id: e.id,
-                  occurredAt: e.occurred_at,
-                  latitude: e.latitude,
-                  longitude: e.longitude,
-                }))
-              "
-            />
+            <Radar :points="locatedPoints(events)" />
             <small>Radar ↗</small>
           </button>
         </section>
@@ -554,7 +542,8 @@ watch(page, () => (limit.value = 30))
                   {{ new Set(g.events.map((e) => dayKey(new Date(e.occurredAt), zone))).size }}
                   {{ t("Tage ↗") }}
                 </button>
-                <p v-if="rows.every((e) => !e.accuracy_m)">
+                <p v-if="unplaced">{{ t("{n} ohne Ort", { n: unplaced }) }}</p>
+                <p v-if="points.length && rows.every((e) => !e.accuracy_m)">
                   {{ t("GPS-Genauigkeit unbekannt. Die Gruppierung ist eine Näherung.") }}
                 </p>
               </article>
@@ -591,7 +580,10 @@ watch(page, () => (limit.value = 30))
               <label
                 >{{ t("Orte bündeln ·") }} {{ radius }} m
                 <input type="range" min="1" max="200" v-model.number="radius" /></label
-              ><small>{{ groups.length }} {{ t("Orte") }}</small>
+              ><small
+                >{{ groups.length }} {{ t("Orte")
+                }}<template v-if="unplaced"> · {{ t("{n} ohne Ort", { n: unplaced }) }}</template></small
+              >
             </div>
             <div class="mapBox">
               <MapView :key="language" :points="points" :radius="radius" dark @select="focusGroup" />
@@ -610,9 +602,9 @@ watch(page, () => (limit.value = 30))
               class="log"
               @click="detail(e.id)"
             >
-              <strong>{{ formatAbsolute(e.occurred_at, now, zone) }}</strong><small>{{
-                e.source === "manual" ? t("Manuell") : "iPhone"
-              }}</small
+              <strong>{{ formatAbsolute(e.occurred_at, now, zone) }}</strong><small
+                ><template v-if="e.latitude === null">{{ t("Ort unbekannt") }} · </template
+                >{{ e.source === "manual" ? t("Manuell") : "iPhone" }}</small
               ><span>↗</span>
             </button>
             <button v-if="page === 'Journal' && rows.length > limit" class="link" @click="limit += 30">
@@ -647,7 +639,7 @@ watch(page, () => (limit.value = 30))
       <SyncPanel v-if="page === 'Sync' && user.manager" :dog="dog" :key="dog" :dogs="user.dogs" />
     </main>
     <footer>
-      <small>POOP<i>/</i>OS &nbsp; // &nbsp; v0.12.0</small
+      <small>POOP<i>/</i>OS &nbsp; // &nbsp; v0.13.0</small
       ><a class="source" :href="sourceURL" target="_blank" rel="noopener noreferrer"
         ><small>{{ t("Quellcode") }} ↗</small></a
       ><a class="source" href="./third-party.txt" target="_blank" rel="noopener noreferrer"

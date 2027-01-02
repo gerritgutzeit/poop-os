@@ -32,8 +32,8 @@ Send credentials in the `Authorization: Bearer <token>` header over HTTPS. Keep 
 | PATCH /api/v2/dogs/{dog} | Rename your own dog |
 | GET /api/v2/dogs/{dog}/data | Read allowed totals and events |
 | GET /api/v2/dogs/{dog}/stats?days=30 | Read totals and a count per day for 1 to 90 days, without the journal |
-| POST /api/v2/dogs/{dog}/events | Create an event. 201 created, 200 repeated, 409 conflicting ID |
-| PATCH /api/v2/dogs/{dog}/events/{id} | Change both coordinates together or the timestamp, optionally accuracy |
+| POST /api/v2/dogs/{dog}/events | Create an event. 201 created, 200 repeated, 409 conflicting ID. Omit both coordinates if the place is unknown |
+| PATCH /api/v2/dogs/{dog}/events/{id} | Change or add both coordinates together or change the timestamp, optionally accuracy |
 | DELETE /api/v2/dogs/{dog}/events/{id} | Remove an entry you control |
 | GET or POST /api/v2/dogs/{dog}/devices | List devices or issue a pairing code with a JSON `name` |
 | DELETE /api/v2/dogs/{dog}/devices/{id} | Revoke a device or code |
