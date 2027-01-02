@@ -647,7 +647,7 @@ watch(page, () => (limit.value = 30))
       <SyncPanel v-if="page === 'Sync' && user.manager" :dog="dog" :key="dog" :dogs="user.dogs" />
     </main>
     <footer>
-      <small>POOP<i>/</i>OS &nbsp; // &nbsp; v0.11.1</small
+      <small>POOP<i>/</i>OS &nbsp; // &nbsp; v0.11.2</small
       ><a class="source" :href="sourceURL" target="_blank" rel="noopener noreferrer"
         ><small>{{ t("Quellcode") }} ↗</small></a
       ><a class="source" href="./third-party.txt" target="_blank" rel="noopener noreferrer"

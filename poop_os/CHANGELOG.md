@@ -1,3 +1,7 @@
+## 0.11.2
+
+- Remove three unused interface components. Behaviour, data and the API are unchanged.
+
 ## 0.11.1
 
 - Keep the map and location picker visible after consent in Home Assistant and the guest interface. Maps still load only after consent.

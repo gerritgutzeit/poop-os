@@ -6,7 +6,7 @@
 
 When was your dog's last poop? Check the dashboard before heading out, log a location from your iPhone and see how your dog's routine changes throughout the week. Each dog has its own journal on your Home Assistant.
 
-**0.11.1 · Beta** · Home Assistant OS · English and German
+**0.11.2 · Beta** · Home Assistant OS · English and German
 
 Back up any existing installation before testing. Repository installs have a separate data directory. Read the [migration notes](poop_os/DOCS.md#backups-and-upgrades) before switching.
 

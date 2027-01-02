@@ -1,3 +1,7 @@
+## 0.11.2
+
+- Drei ungenutzte Bausteine der Oberfläche entfernt. Verhalten, Daten und API bleiben unverändert.
+
 ## 0.11.1
 
 - Karte und Standortauswahl bleiben nach der Zustimmung in Home Assistant und auf der Gastseite sichtbar. Die Karte lädt weiterhin erst nach Zustimmung.
