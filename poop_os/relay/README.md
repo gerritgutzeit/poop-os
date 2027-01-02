@@ -12,7 +12,7 @@ Set **relay_host_url** to a dedicated HTTPS origin such as `https://sync.example
 
 From this directory use Docker Compose. With an accessible container registry run `docker compose pull` and `docker compose up -d --no-build`. To build from source run `docker compose build` followed by `docker compose up -d --no-build --pull never`.
 
-You can also download the matching `poop-sync-relay-0.13.0-linux-amd64.tar.gz` or `poop-sync-relay-0.13.0-linux-arm64.tar.gz` from the [beta release](https://github.com/gerritgutzeit/poop-os/releases). Compare its SHA-256 digest with `SHA256SUMS`, load it with `docker load -i FILE.tar.gz` and run `docker compose up -d --no-build --pull never`.
+You can also download the matching `poop-sync-relay-0.13.1-linux-amd64.tar.gz` or `poop-sync-relay-0.13.1-linux-arm64.tar.gz` from the [beta release](https://github.com/gerritgutzeit/poop-os/releases). Compare its SHA-256 digest with `SHA256SUMS`, load it with `docker load -i FILE.tar.gz` and run `docker compose up -d --no-build --pull never`.
 
 The default endpoint is `127.0.0.1:8787` on the host. A proxy in a separate container can join the relay via the existing Nginx Proxy Manager network. Put `NPM_NETWORK=your_proxy_network` in .env and run `docker compose -f compose.yaml -f compose.npm.yaml up -d`. Target `poop-sync-relay:8080` inside that network. Use both files when recreating the service. For a proxy on a different machine bind a specific private interface, restrict access to the proxy and protect traffic across untrusted links.
 

@@ -1,6 +1,6 @@
 services:
   relay:
-    image: ghcr.io/gerritgutzeit/poop-sync-relay:0.13.0
+    image: ghcr.io/gerritgutzeit/poop-sync-relay:0.13.1
     build: .
     restart: unless-stopped
     ports:

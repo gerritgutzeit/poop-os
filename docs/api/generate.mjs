@@ -1,4 +1,4 @@
-// From the repo root, use Node 22.6+ to regenerate both GitHub pages.
+// From the repo root, use Node 24 to regenerate both GitHub pages.
 // node --experimental-strip-types docs/api/generate.mjs [--check]
 import { readFileSync, writeFileSync } from "node:fs"
 import { reference, sampleDog } from "../../poop_os/frontend/src/docs/reference.ts"

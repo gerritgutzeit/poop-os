@@ -1,10 +1,10 @@
 # Development and release
 
-0.13.0 targets Home Assistant OS. The stable repository URL is `https://github.com/gerritgutzeit/poop-os`. Keep this URL and the `poop_os` slug stable.
+0.13.1 targets Home Assistant OS. The stable repository URL is `https://github.com/gerritgutzeit/poop-os`. Keep this URL and the `poop_os` slug stable.
 
 ## Local checks
 
-Use Node 22.12 or newer within the 22.x series and Python 3.12. From the repository root in an isolated Python environment run
+Use Node 24 and Python 3.12. From the repository root in an isolated Python environment run
 
 ```bash
 python -m pip install PyYAML
@@ -19,6 +19,8 @@ python scripts/check_release.py
 Run the development server from `poop_os/backend` with `POOP_OS_DATA_DIR` pointing to an empty directory and `POOP_OS_STATIC_DIR` set to the absolute frontend/dist path. Run `python -m app` and visit http://127.0.0.1:8099/. Development mode grants local manager access. Use invented entries. Never proxy this development listener.
 
 Update each requirements.in deliberately. Compile each with `uv pip compile --universal --python-version 3.12 --generate-hashes --no-annotate --no-header requirements.in -o requirements.txt`. Regenerate third-party notices when npm packages change. Use a fresh clone for releases. The workflow runs verification for pull requests and builds on relevant main pushes. It publishes commit-specific GHCR images and tags both with the manifest version only after architecture checks. Bump versions before changing shipped files. Do not republish a stable version. Both package visibilities need separate verification.
+
+Dependabot opens one pull request a month with minor and patch updates for npm, Docker images and GitHub Actions. Major versions and the Python requirements stay manual. Its pull request does not bump the app version or regenerate the notices. Add both to its branch before merging. Without the bump, a merge overwrites the published images of the current version. Pull request checks do not build the images, so build them locally when a base image changes. Security updates are controlled in the repository settings and can open extra pull requests.
 
 ## Public beta checklist
 

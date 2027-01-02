@@ -1,3 +1,8 @@
+## 0.13.1
+
+- Web-Abhängigkeiten innerhalb ihrer Hauptversionen aktualisiert, darunter Vue und MapLibre. Der Bau nutzt Node 24.
+- Künftige Aktualisierungen der Abhängigkeiten kommen gesammelt in einem monatlichen Pull Request. Verhalten, Daten und API bleiben unverändert.
+
 ## 0.13.0
 
 - Einträge ohne Ort speichern, wenn der Ort unbekannt ist. Das geht in der Oberfläche und über POST /api/v2/dogs/{dog}/events. Die Koordinaten lassen sich später ergänzen.

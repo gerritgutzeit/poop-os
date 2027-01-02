@@ -3,7 +3,7 @@ Generated from package-lock.json by scripts/notices.py
 
 ----------
 
-@babel/helper-string-parser 7.29.14 · MIT
+@babel/helper-string-parser 7.29.20 · MIT
 
 MIT License
 
@@ -30,7 +30,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ----------
 
-@babel/helper-validator-identifier 7.29.7 · MIT
+@babel/helper-validator-identifier 7.29.20 · MIT
 
 MIT License
 
@@ -57,7 +57,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ----------
 
-@babel/parser 7.29.14 · MIT
+@babel/parser 7.29.21 · MIT
 
 Copyright (C) 2012-2014 by various contributors (see AUTHORS)
 
@@ -81,7 +81,7 @@ THE SOFTWARE.
 
 ----------
 
-@babel/types 7.29.14 · MIT
+@babel/types 7.29.20 · MIT
 
 MIT License
 
@@ -767,7 +767,7 @@ http://svn.webkit.org/repository/webkit/trunk/Source/WebCore/platform/graphics/U
 
 ----------
 
-@maplibre/mlt 1.3.0 · (MIT OR Apache-2.0)
+@maplibre/mlt 1.6.1 · (MIT OR Apache-2.0)
 
 ===== MIT License =====
 MIT License
@@ -1003,7 +1003,7 @@ limitations under the License.
 
 ----------
 
-@maplibre/vt-pbf 4.3.3 · MIT
+@maplibre/vt-pbf 4.3.5 · MIT
 
 The MIT License (MIT)
 
@@ -1063,7 +1063,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ----------
 
-pbf 5.1.2 · BSD-3-Clause
+pbf 5.2.1 · BSD-3-Clause
 
 Copyright (c) 2026, Mapbox
 All rights reserved.
@@ -1121,7 +1121,7 @@ MIT License
 
 ----------
 
-@vue/compiler-core 3.5.45 · MIT
+@vue/compiler-core 3.5.49 · MIT
 
 The MIT License (MIT)
 
@@ -1159,7 +1159,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ----------
 
-@vue/compiler-dom 3.5.45 · MIT
+@vue/compiler-dom 3.5.49 · MIT
 
 The MIT License (MIT)
 
@@ -1185,7 +1185,7 @@ THE SOFTWARE.
 
 ----------
 
-@vue/compiler-sfc 3.5.45 · MIT
+@vue/compiler-sfc 3.5.49 · MIT
 
 The MIT License (MIT)
 
@@ -1223,7 +1223,19 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ----------
 
-@vue/compiler-ssr 3.5.45 · MIT
+magic-string 0.30.21 · MIT
+
+Copyright 2018 Rich Harris
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+----------
+
+@vue/compiler-ssr 3.5.49 · MIT
 
 The MIT License (MIT)
 
@@ -1249,7 +1261,7 @@ THE SOFTWARE.
 
 ----------
 
-@vue/reactivity 3.5.45 · MIT
+@vue/reactivity 3.5.49 · MIT
 
 The MIT License (MIT)
 
@@ -1275,7 +1287,7 @@ THE SOFTWARE.
 
 ----------
 
-@vue/runtime-core 3.5.45 · MIT
+@vue/runtime-core 3.5.49 · MIT
 
 The MIT License (MIT)
 
@@ -1301,7 +1313,7 @@ THE SOFTWARE.
 
 ----------
 
-@vue/runtime-dom 3.5.45 · MIT
+@vue/runtime-dom 3.5.49 · MIT
 
 The MIT License (MIT)
 
@@ -1327,7 +1339,7 @@ THE SOFTWARE.
 
 ----------
 
-@vue/server-renderer 3.5.45 · MIT
+@vue/server-renderer 3.5.49 · MIT
 
 The MIT License (MIT)
 
@@ -1353,7 +1365,7 @@ THE SOFTWARE.
 
 ----------
 
-@vue/shared 3.5.45 · MIT
+@vue/shared 3.5.49 · MIT
 
 The MIT License (MIT)
 
@@ -1403,7 +1415,7 @@ SOFTWARE.
 
 ----------
 
-earcut 3.2.4 · ISC
+earcut 3.3.0 · ISC
 
 ISC License
 
@@ -1509,19 +1521,7 @@ THIS SOFTWARE.
 
 ----------
 
-magic-string 0.30.21 · MIT
-
-Copyright 2018 Rich Harris
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-----------
-
-maplibre-gl 5.24.1 · BSD-3-Clause
+maplibre-gl 5.24.2 · BSD-3-Clause
 
 Copyright (c) 2023, MapLibre contributors
 
@@ -1754,7 +1754,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ----------
 
-postcss 8.5.33 · MIT
+postcss 8.5.35 · MIT
 
 The MIT License (MIT)
 
@@ -1871,7 +1871,7 @@ THE SOFTWARE.
 
 ----------
 
-source-map-js 1.2.2 · BSD-3-Clause
+source-map-js 1.3.0 · BSD-3-Clause
 
 Copyright (c) 2009-2011, Mozilla Foundation and contributors
 All rights reserved.
@@ -1983,7 +1983,7 @@ END OF TERMS AND CONDITIONS
 
 ----------
 
-vue 3.5.45 · MIT
+vue 3.5.49 · MIT
 
 The MIT License (MIT)
 

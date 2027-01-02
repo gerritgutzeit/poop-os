@@ -1,3 +1,8 @@
+## 0.13.1
+
+- Update the web dependencies within their current major versions, including Vue and MapLibre, and build with Node 24.
+- Collect future dependency updates in one monthly pull request. Behaviour, data and the API are unchanged.
+
 ## 0.13.0
 
 - Log an entry without a location when the place is unknown, in the interface and through POST /api/v2/dogs/{dog}/events. Add the coordinates later with an edit.
