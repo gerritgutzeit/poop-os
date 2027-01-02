@@ -108,6 +108,9 @@ def test_queue(tmp_path, clock):
         b"\xff",
         a + "|main",
         a.replace("52,", "100,"),
+        a.rsplit("|", 2)[0] + "||",
+        a.rsplit("|", 1)[0] + "|",
+        a.rsplit("|", 2)[0],
         a.replace("+01:00", ""),
         a.replace("2026", "2029"),
     ]:
