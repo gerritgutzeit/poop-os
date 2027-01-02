@@ -1,6 +1,6 @@
 # Development and release
 
-0.13.1 targets Home Assistant OS. The stable repository URL is `https://github.com/gerritgutzeit/poop-os`. Keep this URL and the `poop_os` slug stable.
+0.14.0 targets Home Assistant OS. The stable repository URL is `https://github.com/gerritgutzeit/poop-os`. Keep this URL and the `poop_os` slug stable.
 
 ## Local checks
 

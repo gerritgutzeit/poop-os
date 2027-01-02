@@ -1,3 +1,10 @@
+## 0.14.0
+
+- Open the matching journal entries from each dashboard total. Switch dogs with the new profile picker and manage guest permissions, renewals and revocations separately on small screens.
+- Search the journal by date, time, source or ID. Sort, inspect, edit and delete individual entries. Managers can export selected rows on the current page as JSON.
+- Filter entries without a place and add coordinates later. When all entries lack coordinates, the map offers a shortcut to the journal.
+- Includes the changes from 0.11.2 through 0.13.1, including the statistics endpoint, optional locations and dependency updates. Back up before updating. Upgrades from versions before 0.13.0 rebuild the journal table on first start. Restore the backup to roll back.
+
 ## 0.13.1
 
 - Update the web dependencies within their current major versions, including Vue and MapLibre, and build with Node 24.

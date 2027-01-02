@@ -1,18 +1,26 @@
 <script setup lang="ts">
 import { t } from "../i18n"
-import { computed, ref, watch } from "vue"
+import { computed, ref, watch, onMounted } from "vue"
 import type { Selection } from "../geo/cluster"
 import { formatAbsolute, formatRelative, wallTimeToUtc, zonedParts } from "../geo/time"
 
 const props = defineProps<{
   cluster: Selection
+  dogName: string
+  mode: "view" | "edit" | "remove"
+  busy: boolean
   editable: Set<string>
   now: Date
   timeZone: string
 }>()
 const emit = defineEmits<{
   close: []
-  save: [payload: { id: string; latitude?: number; longitude?: number; occurred_at: string }]
+  save: [
+    payload: {
+      id: string
+      changes: { latitude?: number; longitude?: number; accuracy_m?: null; occurred_at?: string }
+    },
+  ]
   remove: [id: string]
 }>()
 
@@ -25,7 +33,15 @@ const placed = ref(false)
 // A known place cannot be cleared. Without one, both coordinates or none.
 const needsPlace = computed(() => placed.value || latitude.value !== "" || longitude.value !== "")
 const when = ref("")
-const visible = computed(() => props.cluster.events.slice(0, 8))
+const limit = ref(8)
+const visible = computed(() => props.cluster.events.slice(0, limit.value))
+const originalTime = ref("")
+onMounted(() => {
+  const id = props.cluster.events[0]?.id
+  if (!id || !props.editable.has(id)) return
+  if (props.mode === "edit") beginEdit(id)
+  if (props.mode === "remove") confirming.value = id
+})
 const hidden = computed(() => Math.max(0, props.cluster.events.length - visible.value.length))
 
 watch(
@@ -46,16 +62,28 @@ function beginEdit(id: string) {
   longitude.value = event.longitude ?? ""
   const parts = zonedParts(new Date(event.occurredAt), props.timeZone)
   when.value = `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`
+  originalTime.value = when.value
 }
-
+const original = computed(() => props.cluster.events.find((item) => item.id === editing.value))
+const moved = computed(
+  () =>
+    latitude.value !== "" &&
+    longitude.value !== "" &&
+    (latitude.value !== original.value?.latitude || longitude.value !== original.value?.longitude),
+)
+const changed = computed(() => moved.value || when.value !== originalTime.value)
 function save() {
-  if (!editing.value) return
+  if (!editing.value || !changed.value || props.busy) return
   emit("save", {
     id: editing.value,
-    ...(latitude.value !== "" && longitude.value !== ""
-      ? { latitude: latitude.value, longitude: longitude.value }
-      : {}),
-    occurred_at: wallTimeToUtc(when.value, props.timeZone).toISOString(),
+    changes: {
+      ...(moved.value && latitude.value !== "" && longitude.value !== ""
+        ? { latitude: latitude.value, longitude: longitude.value, accuracy_m: null }
+        : {}),
+      ...(when.value !== originalTime.value
+        ? { occurred_at: wallTimeToUtc(when.value, props.timeZone).toISOString() }
+        : {}),
+    },
   })
 }
 </script>
@@ -70,17 +98,21 @@ function save() {
     >
       <header class="flex items-start justify-between gap-4">
         <div>
-          <p class="text-sm text-stone-500">
-            {{ cluster.events.some((e) => e.latitude !== null) ? t("Lieblingsstelle") : t("Ort unbekannt") }}
-          </p>
+          <p class="text-sm text-stone-500">{{ dogName + " · " + timeZone }}</p>
           <h2 class="mt-1 text-2xl font-semibold">
-            {{ cluster.count }}
-            {{ cluster.count === 1 ? t("dokumentiertes Geschäft") : t("dokumentierte Geschäfte") }}
+            {{
+              cluster.count === 1
+                ? editing
+                  ? t("Bearbeiten")
+                  : confirming
+                    ? t("Eintrag löschen")
+                    : t("Eintrag")
+                : cluster.count + " " + t("dokumentierte Geschäfte")
+            }}
           </h2>
-          <p class="mt-2 text-stone-600 dark:text-stone-300">
+          <p v-if="cluster.count > 1" class="mt-2 text-stone-600 dark:text-stone-300">
             {{ t("Zuletzt:") }} {{ formatAbsolute(cluster.lastOccurredAt, now, timeZone) }}
           </p>
-          <p class="text-sm text-stone-500">{{ formatRelative(cluster.lastOccurredAt, now) }}</p>
         </div>
         <button type="button" class="text-sm text-stone-500" @click="emit('close')">
           {{ t("Schließen") }}
@@ -93,8 +125,11 @@ function save() {
           class="rounded-2xl border border-stone-200 p-3 dark:border-stone-800"
         >
           <p class="font-medium">{{ formatAbsolute(event.occurredAt, now, timeZone) }}</p>
-          <p class="text-sm text-stone-500">{{ formatRelative(event.occurredAt, now) }}</p>
-          <div v-if="editable.has(event.id)" class="mt-3 flex flex-wrap gap-2">
+          <p class="text-sm text-stone-500">
+            {{ formatRelative(event.occurredAt, now)
+            }}<template v-if="event.latitude === null"> · {{ t("Ort unbekannt") }}</template>
+          </p>
+          <div v-if="editable.has(event.id) && !editing && !confirming" class="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
               class="rounded-full border border-stone-300 px-3 py-1 text-sm dark:border-stone-700"
@@ -114,18 +149,19 @@ function save() {
             v-if="confirming === event.id"
             class="mt-3 rounded-xl bg-red-50 p-3 text-sm dark:bg-red-950/40"
           >
-            <p>{{ t("Dieses Geschäft löschen?") }}</p>
+            <p>{{ t("Dieser Eintrag wird endgültig gelöscht.") }}</p>
             <div class="mt-2 flex gap-2">
               <button
                 type="button"
                 class="rounded-full border border-stone-300 px-3 py-1 dark:border-stone-700"
-                @click="confirming = null"
+                @click="mode === 'remove' ? emit('close') : (confirming = null)"
               >
                 {{ t("Abbrechen") }}
               </button>
               <button
                 type="button"
                 class="rounded-full bg-red-700 px-3 py-1 text-white"
+                :disabled="busy"
                 @click="emit('remove', event.id)"
               >
                 {{ t("Löschen") }}
@@ -141,7 +177,9 @@ function save() {
               <input
                 v-model.number="latitude"
                 type="number"
-                step="0.0000001"
+                min="-90"
+                max="90"
+                step="any"
                 :required="needsPlace"
                 class="mt-1 w-full rounded-xl border border-stone-300 bg-transparent px-3 py-2 dark:border-stone-700"
               />
@@ -151,7 +189,9 @@ function save() {
               <input
                 v-model.number="longitude"
                 type="number"
-                step="0.0000001"
+                min="-180"
+                max="180"
+                step="any"
                 :required="needsPlace"
                 class="mt-1 w-full rounded-xl border border-stone-300 bg-transparent px-3 py-2 dark:border-stone-700"
               />
@@ -165,16 +205,29 @@ function save() {
                 class="mt-1 w-full rounded-xl border border-stone-300 bg-transparent px-3 py-2 dark:border-stone-700"
               />
             </label>
-            <button
-              type="submit"
-              class="rounded-full bg-stone-900 px-4 py-2 text-sm text-white dark:bg-stone-100 dark:text-stone-900"
-            >
-              {{ t("Speichern") }}
-            </button>
+            <div class="flex items-center gap-3">
+              <button
+                type="submit"
+                :disabled="busy || !changed"
+                class="rounded-full bg-stone-900 px-4 py-2 text-sm text-white dark:bg-stone-100 dark:text-stone-900"
+              >
+                {{ t("Speichern") }}
+              </button>
+              <button
+                type="button"
+                class="link"
+                :disabled="busy"
+                @click="mode === 'edit' ? emit('close') : (editing = null)"
+              >
+                {{ t("Abbrechen") }}
+              </button>
+            </div>
           </form>
         </li>
       </ul>
-      <p v-if="hidden" class="mt-3 text-sm text-stone-500">{{ t("und") }} {{ hidden }} {{ t("weitere") }}</p>
+      <button v-if="hidden" class="link" @click="limit += 8">
+        {{ t("Weitere laden ↓") }} ({{ hidden }})
+      </button>
     </section>
   </div>
 </template>

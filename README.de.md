@@ -6,7 +6,7 @@
 
 Wann war das letzte Geschäft? POOP/OS speichert ein eigenes Journal pro Hund auf deinem Home Assistant. Beim Spaziergang genügt nach der Einrichtung ein Tastendruck auf dem iPhone. Zu Hause kannst du Zeiten, Wochentage und Orte vergleichen.
 
-**0.13.1 · Beta** · Home Assistant OS · Deutsch und Englisch
+**0.14.0 · Beta** · Home Assistant OS · Deutsch und Englisch
 
 Vor dem Test bestehende Installationen sichern. Die Repository-App hat einen eigenen Datenordner. Vor dem Wechsel die [Hinweise zur Übernahme](poop_os/DOCS.de.md#update-bestehender-installationen) lesen.
 
@@ -22,7 +22,7 @@ Für amd64 und aarch64. Zum Einstieg können alle externen Ports geschlossen ble
 
 ## Ein Freund ohne Home Assistant
 
-[Eigenes Hundeprofil einrichten](poop_os/DOCS.de.md#hund-für-einen-freund) und die Gastseite privat teilen. Der [API-Schnellstart](docs/api/README.de.md#start) zeigt, wie du die [letzten fünf Einträge](docs/api/README.de.md#events) oder die [Statistik](docs/api/README.de.md#data) abrufst. Interaktive Beispiele findest du unter `/api-docs` auf deiner Gastadresse.
+[Eigenes Hundeprofil einrichten](poop_os/DOCS.de.md#hund-für-einen-freund) und die Gastseite privat teilen. Der [API-Schnellstart](docs/api/README.de.md#start) zeigt, wie du die [letzten fünf Einträge](docs/api/README.de.md#events) oder die [Statistik](docs/api/README.de.md#stats) abrufst. Interaktive Beispiele findest du unter `/api-docs` auf deiner Gastadresse.
 
 ## Einladung eines Freundes annehmen
 

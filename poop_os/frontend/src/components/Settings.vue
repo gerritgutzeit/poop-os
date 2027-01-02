@@ -93,8 +93,16 @@ function create() {
     quickLog.value?.refresh()
   })
 }
+function target(id: string) {
+  const g = grants.value.find((g) => g.id === id)
+  return [g?.label, g?.paused || profile.value?.name].filter(Boolean).join(" · ") + "\n\n"
+}
 function rotate(id: string) {
-  if (confirm(t("Alle Geräte dieses Gastes sperren und seine Zugangsschlüssel für 90 Tage erneuern?")))
+  if (
+    confirm(
+      target(id) + t("Alle Geräte dieses Gastes sperren und seine Zugangsschlüssel für 90 Tage erneuern?"),
+    )
+  )
     run(async () => {
       const g = grants.value.find((g) => g.id === id)
       const next = await api<{ reader: string; writer: string; url: string }>(
@@ -107,7 +115,7 @@ function rotate(id: string) {
     })
 }
 function revoke(id: string) {
-  if (confirm(t("Gastzugang und alle zugehörigen Geräte jetzt sperren?")))
+  if (confirm(target(id) + t("Gastzugang und alle zugehörigen Geräte jetzt sperren?")))
     run(async () => {
       await api("grants/" + id, "DELETE")
       issued.value = undefined
@@ -189,7 +197,7 @@ onMounted(() => {
           <label
             >{{ t("Gültig in Tagen") }}<input type="number" v-model.number="days" min="1" max="365" required
           /></label>
-          <button :disabled="busy" class="primary">{{ t("Zugang erstellen ↗") }}</button>
+          <button :disabled="busy" class="primary">{{ t("Zugang erstellen") }}</button>
         </form>
         <div v-else class="credentials">
           <p>
@@ -231,14 +239,14 @@ onMounted(() => {
         }}
       </p>
     </article>
-    <article>
-      <small>{{ t("03 // Erteilte Zugänge") }}</small>
+    <article class="access-list">
+      <small>{{ t("03 // Erteilte Zugänge") }} · {{ profile?.name }}</small>
       <details v-if="grants.some((g) => g.paused)">
         <summary>{{ t("Zugänge inaktiver Profile") }}</summary>
         <p>{{ t("Eigene Hunde des Gastes bleiben erreichbar. Ein Widerruf sperrt den gesamten Zugang.") }}</p>
         <div v-for="g in grants.filter((g) => g.paused)" :key="g.id" class="metric">
           <span>{{ g.paused }} · {{ g.label }}</span>
-          <button class="link" @click="revoke(g.id)">{{ t("Widerrufen") }}</button>
+          <button class="action revoke" :disabled="busy" @click="revoke(g.id)">{{ t("Widerrufen") }}</button>
         </div>
       </details>
       <p v-if="!ordinary.length">{{ t("Für diesen Hund gibt es keine Zugänge.") }}</p>
@@ -250,23 +258,63 @@ onMounted(() => {
             {{ t("Speichern sperrt den bisherigen Schreibschlüssel und die Gastgeräte für") }}
             {{ profile?.name }}{{ t(". Eigene Hunde bleiben verfügbar.") }}
           </p>
-          <button :disabled="busy" class="primary">{{ t("Rechte speichern") }}</button>
-          <button type="button" class="link" @click="editing = undefined">{{ t("Abbrechen") }}</button>
-        </form>
-        <div v-else class="metric">
-          <div>
-            {{ g.label }} · {{ g.editor ? t("Bearbeiten") : t("Lesen") }}
-            <p>
-              {{ g.access === "all" ? t("Alle") : g.access === "own" ? t("Eigene") : t("Statistik") }}
-              {{ t("· bis") }}
-              {{ new Date(g.expires * 1000).toLocaleDateString(locale) }}
-            </p>
-            <p>{{ g.used }} {{ t("eigene Hunde · Limit") }} {{ g.dog_limit }}</p>
+          <div class="grant-actions">
+            <button :disabled="busy" class="primary">{{ t("Rechte speichern") }}</button>
+            <button type="button" class="link" :disabled="busy" @click="editing = undefined">
+              {{ t("Abbrechen") }}
+            </button>
           </div>
-          <div>
-            <button class="link" @click="changeRights(g)">{{ t("Rechte") }}</button>
-            <button class="link" @click="rotate(g.id)">{{ t("Erneuern") }}</button>
-            <button class="link" @click="revoke(g.id)">{{ t("Widerrufen") }}</button>
+        </form>
+        <div v-else class="grant">
+          <div class="grant-head">
+            <h3>{{ g.label }}</h3>
+            <span :class="{ expired: g.expires * 1000 <= Date.now() }">{{
+              g.expires * 1000 <= Date.now()
+                ? t("Abgelaufen")
+                : g.editor
+                  ? t("Lesen und eintragen")
+                  : t("Nur lesen")
+            }}</span>
+          </div>
+          <dl>
+            <div>
+              <dt>{{ t("Sichtbarkeit") }}</dt>
+              <dd>
+                {{
+                  g.access === "all"
+                    ? t("Alle Einträge mit Zeit und Ort")
+                    : g.access === "own"
+                      ? t("Nur Beiträge des Gastes")
+                      : t("Nur Summen ohne Orte")
+                }}
+              </dd>
+            </div>
+            <div>
+              <dt>{{ t("Gültig bis") }}</dt>
+              <dd>
+                {{
+                  new Date(g.expires * 1000).toLocaleDateString(locale, {
+                    timeZone: user.timezone,
+                    dateStyle: "medium",
+                  })
+                }}
+              </dd>
+            </div>
+            <div>
+              <dt>{{ t("Eigene Hunde") }}</dt>
+              <dd>{{ g.used }} / {{ g.dog_limit }}</dd>
+            </div>
+          </dl>
+          <div class="grant-actions" role="group" :aria-label="g.label">
+            <button class="action" :disabled="busy || !!editing" @click="changeRights(g)">
+              {{ t("Rechte") }}
+            </button>
+            <button class="action" :disabled="busy || !!editing" @click="rotate(g.id)">
+              {{ t("Erneuern") }}
+            </button>
+            <button class="action revoke" :disabled="busy || !!editing" @click="revoke(g.id)">
+              {{ t("Widerrufen") }}
+            </button>
           </div>
         </div>
       </template>
@@ -275,8 +323,10 @@ onMounted(() => {
       <small>{{ t("04 // Daten") }}</small>
       <h2>Export</h2>
       <p>{{ t("Lokale Daten dieses Profils mit genauen Koordinaten") }}</p>
-      <a :href="'./api/v2/dogs/' + dog + '/export.json'" download class="action">JSON ↓</a>
-      <a :href="'./api/v2/dogs/' + dog + '/export.csv'" download class="action">CSV ↓</a>
+      <div class="grant-actions">
+        <a :href="'./api/v2/dogs/' + dog + '/export.json'" download class="action">JSON ↓</a>
+        <a :href="'./api/v2/dogs/' + dog + '/export.csv'" download class="action">CSV ↓</a>
+      </div>
     </article>
   </section>
   <section v-else-if="user.guest" class="settings grid2">
@@ -346,3 +396,85 @@ onMounted(() => {
     <code>{{ user.user_id || t("Benutzer-ID fehlt") }}</code>
   </article>
 </template>
+<style scoped>
+.access-list {
+  container-type: inline-size;
+}
+.grant {
+  padding: 22px 0 0;
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.grant-head,
+.grant-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.grant-head {
+  justify-content: space-between;
+}
+.grant-head h3 {
+  font-size: 24px;
+  letter-spacing: -0.02em;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.grant-head span {
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 13px;
+  font-weight: 560;
+  background: #18392d;
+  color: #81edb7;
+}
+.grant-head .expired {
+  background: #39332c;
+  color: #ffce90;
+}
+.grant dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 20px;
+  margin: 18px 0 20px;
+}
+.grant dl div:first-child {
+  grid-column: 1/-1;
+}
+.grant dt {
+  font: 11px/1.5 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.grant dd {
+  font-size: 16px;
+  margin-top: 3px;
+}
+.grant-actions .action {
+  padding: 10px 16px;
+}
+.grant-actions .revoke {
+  color: #ffa5a1;
+  border-color: #70403f;
+  background: transparent;
+  margin-left: auto;
+}
+@media (hover: hover) and (pointer: fine) {
+  .grant-actions .revoke:hover {
+    background: #3e2225;
+    color: #ffcecb;
+  }
+}
+@container (max-width:390px) {
+  .grant-actions .action {
+    flex: 1;
+    padding: 10px 9px;
+  }
+  .grant-actions .revoke {
+    flex-basis: 100%;
+  }
+}
+</style>

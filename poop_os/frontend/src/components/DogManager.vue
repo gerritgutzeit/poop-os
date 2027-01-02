@@ -312,9 +312,9 @@ dl div:last-child dd {
 .commands .link:not(:first-child, .danger, .resume) {
   color: var(--muted);
 }
-.commands .link:hover {
+@media (hover:hover) and (pointer:fine){.commands .link:hover {
   color: var(--text);
-}
+}}
 .commands .danger,
 .danger {
   color: #ff9793;

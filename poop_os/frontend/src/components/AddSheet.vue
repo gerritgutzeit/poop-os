@@ -6,7 +6,7 @@ import maplibregl from "maplibre-gl"
 import { watch, onUnmounted, ref } from "vue"
 import { nowWall, wallTimeToUtc } from "../geo/time"
 
-const props = defineProps<{ timeZone: string; dark: boolean }>()
+const props = defineProps<{ timeZone: string; dark: boolean; busy: boolean; dogName: string }>()
 const emit = defineEmits<{
   close: []
   save: [
@@ -32,6 +32,8 @@ const draftId = ref(
 const when = ref(nowWall(props.timeZone))
 const position = ref<{ latitude: number; longitude: number; accuracy: number | null } | null>(null)
 const geoMessage = ref("")
+const locating = ref(false)
+let gpsRequest = 0
 const saving = ref(false)
 const root = ref<HTMLElement | null>(null)
 let map: maplibregl.Map | null = null
@@ -50,14 +52,27 @@ function setMarker() {
   if (source) source.setData(data)
 }
 
+function clearPlace() {
+  gpsRequest++
+  locating.value = false
+  geoMessage.value = ""
+  position.value = null
+  const source = map?.getSource("pick") as maplibregl.GeoJSONSource | undefined
+  source?.setData({ type: "FeatureCollection", features: [] })
+}
+
 function locate() {
   geoMessage.value = ""
   if (!navigator.geolocation) {
-    geoMessage.value = t("Standort nicht verfügbar. Bitte einen Punkt auf der Karte setzen.")
+    geoMessage.value = t("Standort nicht verfügbar.")
     return
   }
+  const request = ++gpsRequest
+  locating.value = true
   navigator.geolocation.getCurrentPosition(
     (result) => {
+      if (request !== gpsRequest) return
+      locating.value = false
       position.value = {
         latitude: result.coords.latitude,
         longitude: result.coords.longitude,
@@ -67,14 +82,16 @@ function locate() {
       setMarker()
     },
     () => {
-      geoMessage.value = t("Standort nicht verfügbar. Bitte einen Punkt auf der Karte setzen.")
+      if (request !== gpsRequest) return
+      locating.value = false
+      geoMessage.value = t("Standort nicht verfügbar.")
     },
     { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
   )
 }
 
 async function save() {
-  if (saving.value) return
+  if (saving.value || props.busy || locating.value || !when.value) return
   saving.value = true
   try {
     emit("save", {
@@ -121,11 +138,15 @@ watch(root, () => {
     setMarker()
   })
   map.on("click", (event) => {
+    clearPlace()
     position.value = { latitude: event.lngLat.lat, longitude: event.lngLat.lng, accuracy: null }
     setMarker()
   })
 })
-onUnmounted(() => map?.remove())
+onUnmounted(() => {
+  gpsRequest++
+  map?.remove()
+})
 </script>
 
 <template>
@@ -137,7 +158,7 @@ onUnmounted(() => map?.remove())
       class="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-xl dark:bg-stone-900 sm:rounded-3xl"
     >
       <header class="flex items-center justify-between px-5 py-4">
-        <h2 class="text-lg font-semibold">{{ t("Geschäft eintragen") }}</h2>
+        <h2 class="text-lg font-semibold">{{ dogName + " · " + t("Geschäft eintragen") }}</h2>
         <button type="button" class="text-sm text-stone-500" @click="emit('close')">
           {{ t("Schließen") }}
         </button>
@@ -150,30 +171,39 @@ onUnmounted(() => map?.remove())
         <button
           type="button"
           class="rounded-full border border-stone-300 px-4 py-2 text-sm dark:border-stone-700"
+          :disabled="locating || busy"
           @click="locate"
         >
-          {{ t("Aktuellen Standort verwenden") }}
+          {{ locating ? t("Standort wird ermittelt …") : t("Aktuellen Standort verwenden") }}
         </button>
-        <p v-if="geoMessage" class="text-sm text-amber-700 dark:text-amber-300">{{ geoMessage }}</p>
-        <p v-else-if="position" class="text-sm text-stone-500">
+        <button class="link" v-if="position || locating" type="button" :disabled="busy" @click="clearPlace">
+          {{ locating ? t("Abbrechen") : t("Ort entfernen") }}
+        </button>
+        <p v-if="geoMessage" role="status" class="text-sm text-amber-700 dark:text-amber-300">
+          {{ geoMessage }}
+        </p>
+        <p v-if="position" class="text-sm text-stone-500">
           {{ position.latitude.toFixed(5) }}, {{ position.longitude.toFixed(5) }}
         </p>
-        <p v-else class="text-sm text-stone-500">{{ t("Punkt auf der Karte setzen oder ohne Ort speichern.") }}</p>
+        <p v-else-if="!locating" class="text-sm text-stone-500">
+          {{ t("Punkt auf der Karte setzen oder ohne Ort speichern.") }}
+        </p>
         <label class="block text-sm">
           {{ t("Zeitpunkt") }}
           <input
             v-model="when"
             type="datetime-local"
+            required
             class="mt-1 w-full rounded-xl border border-stone-300 bg-transparent px-3 py-2 dark:border-stone-700"
           />
         </label>
         <button
           type="button"
           class="w-full rounded-full bg-stone-900 px-4 py-3 text-sm font-medium text-white disabled:opacity-40 dark:bg-stone-100 dark:text-stone-900"
-          :disabled="saving"
+          :disabled="saving || busy || locating || !when"
           @click="save"
         >
-          {{ position ? t("Speichern") : t("Ohne Ort speichern") }}
+          {{ locating || position ? t("Speichern") : t("Ohne Ort speichern") }}
         </button>
       </div>
     </section>

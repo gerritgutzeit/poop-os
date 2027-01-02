@@ -282,9 +282,9 @@ form input {
 .choice i {
   font-size: 22px;
 }
-.choice:hover strong {
+@media (hover:hover) and (pointer:fine){.choice:hover strong {
   color: var(--mint);
-}
+}}
 button:disabled {
   opacity: 0.55;
 }

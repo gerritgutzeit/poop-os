@@ -1,3 +1,10 @@
+## 0.14.0
+
+- Die Übersicht öffnet die passenden Einträge zu jeder Kennzahl. Die neue Hundeauswahl und getrennte Schaltflächen für Gastrechte erleichtern die Verwaltung auf kleinen Bildschirmen.
+- Im Journal nach Datum, Uhrzeit, Quelle oder ID suchen, Einträge sortieren, aufklappen, bearbeiten und einzeln löschen. Die Verwaltung kann ausgewählte Zeilen einer Seite als JSON exportieren.
+- „Ohne Ort“ zeigt alle Einträge mit fehlender Position. Über „Bearbeiten“ lassen sich beide Koordinaten nachtragen. Sind keine Orte vorhanden, führt die Karte direkt zum Journal.
+- Enthält die Änderungen aus 0.11.2 bis 0.13.1 einschließlich Statistik-API, optionalem Ort und aktualisierten Abhängigkeiten. Vor dem Update sichern. Beim ersten Start von einer Version vor 0.13.0 wird die Journaltabelle neu aufgebaut. Für einen Rückweg die Sicherung wiederherstellen.
+
 ## 0.13.1
 
 - Web-Abhängigkeiten innerhalb ihrer Hauptversionen aktualisiert, darunter Vue und MapLibre. Der Bau nutzt Node 24.

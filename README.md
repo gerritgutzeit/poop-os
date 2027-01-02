@@ -6,7 +6,7 @@
 
 When was your dog's last poop? Check the dashboard before heading out, log a location from your iPhone and see how your dog's routine changes throughout the week. Each dog has its own journal on your Home Assistant.
 
-**0.13.1 · Beta** · Home Assistant OS · English and German
+**0.14.0 · Beta** · Home Assistant OS · English and German
 
 Back up any existing installation before testing. Repository installs have a separate data directory. Read the [migration notes](poop_os/DOCS.md#backups-and-upgrades) before switching.
 
@@ -22,7 +22,7 @@ Supported architectures are **amd64** and **aarch64**. You can start with all ex
 
 ## Friends without Home Assistant
 
-[Host a friend's dog](poop_os/DOCS.md#host-a-friends-dog) and share the guest page privately. Use the [API quickstart](docs/api/README.md#start) to read the [five latest entries](docs/api/README.md#events) or [journal statistics](docs/api/README.md#data). Open `/api-docs` on the guest site for interactive examples.
+[Host a friend's dog](poop_os/DOCS.md#host-a-friends-dog) and share the guest page privately. Use the [API quickstart](docs/api/README.md#start) to read the [five latest entries](docs/api/README.md#events) or [journal statistics](docs/api/README.md#stats). Open `/api-docs` on the guest site for interactive examples.
 
 ## Joining a friend's relay
 
